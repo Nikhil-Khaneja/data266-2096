@@ -95,6 +95,11 @@ int main(int argc, char** argv) {
     cudaEventCreate(&e_d2h_start);
     cudaEventCreate(&e_d2h_end);
 
+    // ---- Warm-up (untimed): forces CUDA context creation and kernel JIT
+    // compilation to happen here instead of contaminating the timed run below.
+    matmul_kernel<<<1, 1>>>(d_A, d_B, d_C, 0);
+    cudaDeviceSynchronize();
+
     // ---- Host to device transfer ----
     cudaEventRecord(e_h2d_start);
     cudaMemcpy(d_A, h_A, bytes, cudaMemcpyHostToDevice);
