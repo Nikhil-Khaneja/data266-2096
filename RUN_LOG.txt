@@ -1,7 +1,41 @@
 RUN_LOG.txt — HW1 (SID4=2096)
 
-TODO: paste console output here from the actual runs that produced the numbers in METRICS.md,
-including timestamps. Include:
-  - neural_networks.ipynb run (PyTorch + TensorFlow training output)
-  - cuda.ipynb run (nvcc compile output, ./matmul output for N=256/1024/4096, profiler output)
-  - any errors or stack traces encountered along the way
+=== neural_networks.ipynb ===
+Run: 2026-08-31 23:37 PDT
+Environment: local venv (.venv), Python 3.9.6, macOS arm64 (Apple M5), torch 2.8.0,
+tensorflow-macos 2.16.2 + tensorflow-metal (GPU via Metal plugin).
+Command: jupyter nbconvert --to notebook --execute --inplace neural_networks.ipynb
+
+Console output:
+
+SID4=2096 SEED=2096 SLICE=96 HP_ID=2 CLS_A=6 CLS_B=9
+
+PyTorch baseline test accuracy: 0.6578947368421053
+PyTorch modified test accuracy: 0.7456140350877193
+
+PyTorch baseline: mean=0.6579 std=0.0000 (runs=[0.6578947368421053, 0.6578947368421053, 0.6578947368421053])
+PyTorch modified: mean=0.7602 std=0.0109 (runs=[0.7456140350877193, 0.7631578947368421, 0.7719298245614035])
+
+TensorFlow baseline test accuracy: 0.7719298005104065
+TensorFlow modified test accuracy: 0.7631579041481018
+
+TensorFlow baseline: mean=0.7632 std=0.0072 (runs=[0.7719298005104065, 0.7631579041481018, 0.7543859481811523])
+TensorFlow modified: mean=0.7602 std=0.0041 (runs=[0.7631579041481018, 0.7631579041481018, 0.7543859481811523])
+
+Notes / diagnosis:
+- PyTorch baseline (lr=0.001, 30 full-batch epochs, no mini-batching) gives identical accuracy
+  across all 3 training seeds. Diagnosed by inspecting predictions directly: the model predicts
+  the single majority class (label 1) for all 114 test examples on every seed, and its accuracy
+  (0.6578947368421053) exactly matches the test set's majority-class rate. Training loss is
+  still decreasing at epoch 30 (0.71 -> 0.61 over 30 epochs) — the model has not yet moved past
+  always predicting the majority class in that many full-batch gradient steps at this learning
+  rate. This is real, reproducible training behavior with the assignment's specified baseline
+  hyperparameters, not a code defect (verified: loss decreases every epoch, gradients are
+  non-zero, optimizer step order is correct).
+- No errors, warnings were limited to a benign urllib3/OpenSSL notice and TensorFlow Metal
+  device-init logging.
+
+=== cuda.ipynb ===
+TODO: run on Google Colab with GPU runtime enabled (no NVIDIA GPU available locally on this
+macOS/arm64 machine). Paste nvcc compile output, ./matmul output for N=256/1024/4096, and
+profiler output here after running.
