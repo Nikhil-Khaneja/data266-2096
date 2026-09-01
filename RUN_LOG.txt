@@ -1,0 +1,7 @@
+RUN_LOG.txt — HW1 (SID4=2096)
+
+TODO: paste console output here from the actual runs that produced the numbers in METRICS.md,
+including timestamps. Include:
+  - neural_networks.ipynb run (PyTorch + TensorFlow training output)
+  - cuda.ipynb run (nvcc compile output, ./matmul output for N=256/1024/4096, profiler output)
+  - any errors or stack traces encountered along the way
