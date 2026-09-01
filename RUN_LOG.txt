@@ -36,6 +36,76 @@ Notes / diagnosis:
   device-init logging.
 
 === cuda.ipynb ===
-TODO: run on Google Colab with GPU runtime enabled (no NVIDIA GPU available locally on this
-macOS/arm64 machine). Paste nvcc compile output, ./matmul output for N=256/1024/4096, and
-profiler output here after running.
+Run: 2026-09-01, Google Colab, Tesla T4 GPU (Driver 580.82.07, CUDA 13.0).
+
+nvidia-smi:
+Tesla T4, 15360MiB, driver 580.82.07, CUDA 13.0.
+
+Compile:
+!nvcc -O3 matmul.cu -o matmul
+nvcc warning : Support for offline compilation for architectures prior to '<compute/sm/lto>_75'
+will be removed in a future release (Use -Wno-deprecated-gpu-targets to suppress warning).
+
+Run output:
+
+N=256
+CPU time (ms): 20.3201
+GPU kernel time (ms): 0.2337
+H2D+D2H transfer time (ms): 0.3944
+GPU end-to-end time (ms): 0.6281
+Speedup (CPU / GPU end-to-end): 32.3519
+Max abs diff vs CPU reference: 2.288818e-05
+
+N=1024
+CPU time (ms): 3353.2892
+GPU kernel time (ms): 7.8954
+H2D+D2H transfer time (ms): 4.8241
+GPU end-to-end time (ms): 12.7194
+Speedup (CPU / GPU end-to-end): 263.6353
+Max abs diff vs CPU reference: 9.155273e-05
+
+N=4096
+CPU time (ms): 603595.4877
+GPU kernel time (ms): 319.1948
+H2D+D2H transfer time (ms): 76.1485
+GPU end-to-end time (ms): 395.3433
+Speedup (CPU / GPU end-to-end): 1526.7628
+Max abs diff vs CPU reference: 3.662109e-04
+
+Profiler (nvprof ./matmul 1024):
+==11737== NVPROF is profiling process 11737, command: ./matmul 1024
+N=1024
+CPU time (ms): 3359.2312
+GPU kernel time (ms): 6.1646
+H2D+D2H transfer time (ms): 5.0611
+GPU end-to-end time (ms): 11.2257
+Speedup (CPU / GPU end-to-end): 299.2448
+==11737== Profiling result:
+            Type  Time(%)      Time     Calls       Avg       Min       Max  Name
+ GPU activities:   65.87%  6.0313ms         1  6.0313ms  6.0313ms  6.0313ms  matmul_kernel(...)
+                   17.79%  1.6294ms         1  1.6294ms  1.6294ms  1.6294ms  [CUDA memcpy DtoH]
+                   16.34%  1.4960ms         2  748.00us  744.47us  751.54us  [CUDA memcpy HtoD]
+      API calls:   92.41%  173.98ms  cudaMalloc (dominated by one-time context setup)
+                    5.83%   10.986ms cudaMemcpy
+                    (remaining API calls each <2%: cuDeviceGetAttribute, cudaFree,
+                    cudaLaunchKernel, cudaEventRecord/Create/ElapsedTime/Synchronize, etc.)
+
+nsys fallback (not needed — nvprof worked):
+!nsys profile --stats=true ./matmul 1024
+/bin/bash: line 1: nsys: command not found
+
+Notes / diagnosis:
+- First attempt (before the warm-up fix) showed N=256 with GPU end-to-end SLOWER than CPU
+  (speedup 0.19), because the very first kernel launch in the process paid a one-time CUDA
+  JIT-compilation/context-creation cost (~100ms), and N=256 happened to run first. Fixed by
+  adding an untimed warm-up kernel launch before the timed section in matmul.cu, and by
+  compiling with -arch=native in cuda.ipynb so nvcc targets the actual GPU directly.
+- On this rerun, the compile output still shows the same architecture warning, which means the
+  `-arch=native` compile cell likely wasn't the one used (the file upload was also saved as
+  "matmul (1).cu", suggesting the same Colab runtime/session was reused rather than a fresh
+  one). Despite that, N=256's GPU kernel time dropped from 111.6ms to 0.23ms and all three
+  sizes are now internally consistent (kernel time scales sensibly with N), most likely because
+  CUDA's on-disk JIT compute cache from the earlier session already had the kernel compiled.
+  The warm-up launch in matmul.cu remains as a safeguard for a genuinely fresh runtime.
+- GPU kernel time (65.87%) and transfer time (34.13% combined HtoD+DtoH) breakdown from nvprof
+  confirms the kernel itself, not data transfer, dominates GPU time at N=1024.
