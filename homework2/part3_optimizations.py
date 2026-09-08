@@ -182,7 +182,7 @@ def experiment_activation_checkpointing(device):
     results = {}
     for use_ckpt in [False, True]:
         torch.manual_seed(SEED)
-        model = MLP(n_layers=6, hidden=512, init_fn=nn.init.kaiming_normal_)
+        model = MLP(init_fn=nn.init.kaiming_normal_)
         reset_peak_memory(device)
         r = train_loop(model, device, use_checkpoint=use_ckpt, seed=SEED)
         mem = peak_memory_mb(device)

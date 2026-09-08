@@ -40,7 +40,7 @@ import gensim.downloader as api
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
-from datasets import load_from_disk
+from datasets import load_dataset
 from gensim.models import KeyedVectors, Word2Vec
 from gensim.models.callbacks import CallbackAny2Vec
 from sklearn.manifold import TSNE
@@ -84,7 +84,7 @@ before_df
 """)
 
 code("""\
-ds = load_from_disk("data/imdb_hf")
+ds = load_dataset("imdb")
 train_texts = list(ds["train"]["text"]) + list(ds["unsupervised"]["text"])
 print(f"Total IMDB documents for fine-tuning corpus: {len(train_texts)}")
 sentences = [tokenize(t) for t in train_texts]
@@ -500,7 +500,7 @@ per-experiment output), not contaminated by Parts 1-2's memory footprint.
   activations further from stable, so "better for deep ReLU nets" does not automatically mean
   "better in this specific 50-step budget." All-`zeros` init predictably fails to move loss at all
   past floating-point noise (symmetric gradients through the layer).
-- **Activation checkpointing**: on this small 6-layer MLP, measured peak memory was identical with
+- **Activation checkpointing**: on this small 3-layer MLP, measured peak memory was identical with
   and without checkpointing (a few MB either way) -- this model is too small for checkpointing's
   memory savings to show up against fixed framework overhead; that saving is expected to appear on
   much deeper/wider networks, ideally re-verified on a CUDA GPU with exact per-tensor memory

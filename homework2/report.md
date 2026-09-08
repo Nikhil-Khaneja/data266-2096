@@ -107,22 +107,22 @@ clean Python process with none of that leftover state) and just loads and displa
 results -- the table below matches exactly what the notebook itself loads and shows.
 
   technique                  configs compared              time                 memory (mb)   final loss
-  Tensor creation            CPU vs mps (200x 1024x1024)    1.32s vs 0.10s        n/a           n/a
-  Weight init                default / xavier / kaiming / zeros   ~1.2s / 0.09s / 0.09s / 0.09s   n/a   2.306 / 2.345 / 2.606 / 2.303
-  Activation checkpointing   without vs with                0.30s vs 0.19s        15.07 vs 15.07   2.445 (same)
-  Gradient accumulation      accum=1 vs accum=4              0.11s vs 0.39s        2.95 vs 2.68   2.606 vs 2.498
-  Mixed precision            fp32 vs amp (bf16 autocast)     0.09s vs 1.25s        2.95 vs 2.74   2.606 vs 2.607
+  Tensor creation            CPU vs mps (200x 1024x1024)    1.17s vs 0.04s        n/a           n/a
+  Weight init                default / xavier / kaiming / zeros   0.13s / 0.08s / 0.09s / 0.08s   n/a   2.306 / 2.345 / 2.606 / 2.303
+  Activation checkpointing   without vs with                0.09s vs 0.12s        2.95 vs 2.95   2.606 (same)
+  Gradient accumulation      accum=1 vs accum=4              0.09s vs 0.27s        2.95 vs 2.68   2.606 vs 2.498
+  Mixed precision            fp32 vs amp (bf16 autocast)     0.09s vs 0.14s        2.95 vs 2.74   2.606 vs 2.607
 
 Findings (full discussion in the notebook):
-- Creating tensors directly on the accelerator device is ~13x faster than allocating on CPU here.
+- Creating tensors directly on the accelerator device is ~27x faster than allocating on CPU here.
 - Kaiming init is *worse* than PyTorch's default over only 50 SGD steps on this shallow ReLU MLP
   (higher variance destabilizes early training); all-zeros init predictably never moves past
   symmetric-gradient noise.
-- Activation checkpointing showed no memory reduction at this small model scale on MPS (the saved
+- Activation checkpointing showed no memory reduction at this small model scale (the saved
   activations are dwarfed by fixed framework overhead) -- its benefit is expected to appear on much
   deeper/wider networks, ideally verified on a CUDA GPU with exact memory accounting.
 - Gradient accumulation (4x32 micro-batches for effective batch 128) reached a lower loss than one
-  macro-batch of 128 in the same 50 steps, but took ~3.5x longer due to per-microbatch overhead.
+  macro-batch of 128 in the same 50 steps, but took ~3x longer due to per-microbatch overhead.
 - Mixed precision (`autocast`) was slower than fp32 here -- expected on Apple's MPS backend, which
   lacks CUDA's dedicated tensor-core fp16/bf16 paths; the speedup is a CUDA-specific effect.
 

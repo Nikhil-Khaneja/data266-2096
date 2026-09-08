@@ -12,7 +12,7 @@ import time
 
 import gensim.downloader as api
 import numpy as np
-from datasets import load_from_disk
+from datasets import load_dataset
 from gensim.models import Word2Vec
 from gensim.models.callbacks import CallbackAny2Vec
 from sklearn.manifold import TSNE
@@ -54,7 +54,7 @@ def main():
         print(f"{w}: {nbs}")
 
     print("\nLoading IMDB dataset ...")
-    ds = load_from_disk("homework2/data/imdb_hf")
+    ds = load_dataset("imdb")
     train_texts = list(ds["train"]["text"]) + list(ds["unsupervised"]["text"])
     print(f"Total IMDB documents for fine-tuning corpus: {len(train_texts)}")
 
