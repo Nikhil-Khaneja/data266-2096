@@ -60,6 +60,9 @@ PROMPT = PromptTemplate(
 
 
 def load_documents():
+    # Wikipedia's API occasionally returns an empty/invalid response for no clear reason
+    # (unrelated to the page existing), so each page gets a few retries with a growing
+    # wait time before we give up on it.
     docs = []
     for title in MOVIES:
         print(f"Loading Wikipedia page: {title}")
@@ -105,6 +108,10 @@ def format_context(retrieved_docs):
 
 
 def run_query(question, retriever, llm, k=3):
+    # This is the RAG pipeline, wired by hand instead of a single pre-built LangChain "chain":
+    # 1. retriever.invoke() -- find the top-k most relevant chunks for the question.
+    # 2. format_context() + PROMPT.format() -- stuff those chunks into the prompt template.
+    # 3. llm.invoke() -- send the filled-in prompt to the LLM and get an answer back.
     retrieved_docs = retriever.invoke(question)[:k]
     context = format_context(retrieved_docs)
     prompt_str = PROMPT.format(context=context, question=question)
@@ -141,6 +148,9 @@ def main():
 
     retriever = vectorstore.as_retriever(search_kwargs={"k": 3})
 
+    # Groq's API speaks the same request/response format as OpenAI's, so LangChain's
+    # ChatOpenAI class works with it directly -- just point base_url at Groq's endpoint
+    # and pass a Groq API key and one of Groq's hosted model names instead of OpenAI's.
     api_key = os.getenv("GROQ_API_KEY")
     llm = None
     if api_key:

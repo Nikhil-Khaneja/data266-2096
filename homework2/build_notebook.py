@@ -95,6 +95,16 @@ model = Word2Vec(vector_size=VECTOR_SIZE, min_count=5, workers=4, sg=1, epochs=5
 model.build_vocab(sentences)
 print(f"IMDB vocab size: {len(model.wv)}")
 
+# "Fine-tuning" a pretrained Word2Vec model means: start from the pretrained vectors instead
+# of random ones, then keep training on new text. gensim doesn't have a single fine_tune()
+# call for this, so it takes three steps:
+#   1. intersect_word2vec_format() copies in the pretrained vector for every word that's also
+#      in our IMDB vocab (words only in GoogleNews, not IMDB, are left out).
+#   2. vectors_lockf is gensim's per-word "is this vector allowed to be updated by training"
+#      switch. It defaults to locking (freezing) intersected vectors, so we set it to
+#      all-ones (unlocked) both before and after the intersect call.
+#   3. build_vocab(..., update=True) merges the GoogleNews vocabulary into our IMDB vocab so
+#      intersect_word2vec_format has full vocab coverage to match against.
 model.wv.vectors_lockf = np.ones(len(model.wv), dtype=np.float32)
 model.build_vocab([list(pretrained_kv.key_to_index.keys())], update=True)
 model.wv.vectors_lockf = np.ones(len(model.wv), dtype=np.float32)
@@ -149,6 +159,9 @@ shift_df
 """)
 
 code("""\
+# t-SNE compresses the 300-dim vectors down to 2D so we can plot them. We collect one list of
+# vectors and matching lists of labels/groups: the target word's before and after vectors,
+# plus its neighbors from each, so the plot shows the whole shift at once.
 words_for_tsne = [most_shifted]
 vecs = [pretrained_kv[most_shifted]]
 labels = [f"{most_shifted} (before)"]
@@ -264,6 +277,9 @@ PROMPT = PromptTemplate(
 
 code("""\
 def load_documents():
+    # Wikipedia's API occasionally returns an empty/invalid response for no clear reason
+    # (unrelated to the page existing), so each page gets a few retries with a growing wait
+    # time before we give up on it.
     docs = []
     for title in MOVIES:
         print(f"Loading Wikipedia page: {title}")
@@ -306,6 +322,10 @@ def format_context(retrieved_docs):
 
 
 def run_query(question, retriever, llm, k=3):
+    # This is the RAG pipeline, wired by hand instead of a single pre-built LangChain "chain":
+    # 1. retriever.invoke() -- find the top-k most relevant chunks for the question.
+    # 2. format_context() + PROMPT.format() -- stuff those chunks into the prompt template.
+    # 3. llm.invoke() -- send the filled-in prompt to the LLM and get an answer back.
     retrieved_docs = retriever.invoke(question)[:k]
     context = format_context(retrieved_docs)
     prompt_str = PROMPT.format(context=context, question=question)
@@ -325,6 +345,9 @@ code("""\
 vectorstore, chunks = build_vectorstore(docs, 500, 50)
 retriever = vectorstore.as_retriever(search_kwargs={"k": 3})
 
+# Groq's API speaks the same request/response format as OpenAI's, so LangChain's ChatOpenAI
+# class works with it directly -- just point base_url at Groq's endpoint and pass a Groq API
+# key and one of Groq's hosted model names instead of OpenAI's.
 api_key = os.getenv("GROQ_API_KEY")
 llm = ChatOpenAI(base_url="https://api.groq.com/openai/v1", api_key=api_key,
                   model=os.getenv("GROQ_MODEL", "openai/gpt-oss-120b"), temperature=0)
@@ -420,206 +443,41 @@ config.""")
 md("""## Part 3: Training-Time Optimization Techniques
 
 Same model architecture, same synthetic classification data, same batch size (128) and number of
-training steps (50) throughout; only the technique under test varies per experiment. Run locally
-on this machine's device (`mps` on Apple Silicon, no CUDA available here). See `README.md` for
-authoritative CUDA numbers captured on Google Colab.""")
+training steps (50) throughout; only the technique under test varies per experiment. Full
+implementation in `part3_optimizations.py`.
+
+This notebook runs Parts 1-3 in one continuous kernel, and by the time Part 3 would run, the
+process already holds the 3M-vector GoogleNews embeddings, the IMDB corpus, the fine-tuned
+Word2Vec model, the sentence-transformer, and the FAISS index in memory -- `torch.mps.current_allocated_memory()`
+(and CUDA's equivalent) reports the *process-wide* allocator high-water mark, not a per-experiment
+figure, so measuring memory inline here would silently inflate every reading by that leftover
+state. To get real, uncontaminated numbers, Part 3 is run as a **fresh subprocess** instead of
+inline cells -- a clean Python process with none of Parts 1-2's objects in memory -- and this
+notebook just loads and displays that subprocess's results.""")
 
 code("""\
-import torch
-import torch.nn as nn
-import torch.nn.functional as F
-from torch.utils.checkpoint import checkpoint
+import subprocess
+import sys
 
-BATCH_SIZE = 128
-NUM_STEPS = 50
-IN_DIM = 784
-HIDDEN = 256
-NUM_CLASSES = 10
-
-torch.manual_seed(SEED)
-
-
-def get_device():
-    if torch.cuda.is_available():
-        return torch.device("cuda")
-    if torch.backends.mps.is_available():
-        return torch.device("mps")
-    return torch.device("cpu")
-
-
-def make_batch(device, batch_size=BATCH_SIZE, seed=None):
-    g = torch.Generator().manual_seed(seed) if seed is not None else None
-    x = torch.randn(batch_size, IN_DIM, generator=g)
-    y = torch.randint(0, NUM_CLASSES, (batch_size,), generator=g)
-    return x.to(device), y.to(device)
-
-
-def sync(device):
-    if device.type == "cuda":
-        torch.cuda.synchronize()
-    elif device.type == "mps":
-        torch.mps.synchronize()
-
-
-def reset_peak_memory(device):
-    if device.type == "cuda":
-        torch.cuda.reset_peak_memory_stats(device)
-    elif device.type == "mps":
-        torch.mps.empty_cache()
-
-
-def peak_memory_mb(device):
-    if device.type == "cuda":
-        return torch.cuda.max_memory_allocated(device) / 1e6
-    if device.type == "mps":
-        return torch.mps.current_allocated_memory() / 1e6
-    return None
-
-
-class MLP(nn.Module):
-    def __init__(self, n_layers=3, hidden=HIDDEN, init_fn=None):
-        super().__init__()
-        dims = [IN_DIM] + [hidden] * n_layers + [NUM_CLASSES]
-        self.layers = nn.ModuleList(
-            [nn.Linear(dims[i], dims[i + 1]) for i in range(len(dims) - 1)]
-        )
-        if init_fn is not None:
-            for layer in self.layers:
-                init_fn(layer.weight)
-                nn.init.zeros_(layer.bias)
-
-    def forward(self, x, use_checkpoint=False):
-        for layer in self.layers[:-1]:
-            if use_checkpoint:
-                x = checkpoint(lambda inp, l=layer: F.relu(l(inp)), x, use_reentrant=False)
-            else:
-                x = F.relu(layer(x))
-        return self.layers[-1](x)
-
-
-def train_loop(model, device, num_steps=NUM_STEPS, use_checkpoint=False,
-                grad_accum_steps=1, use_amp=False, seed=SEED):
-    model.to(device)
-    optimizer = torch.optim.SGD(model.parameters(), lr=0.01)
-    scaler = torch.amp.GradScaler(device.type, enabled=(use_amp and device.type == "cuda"))
-
-    losses = []
-    t0 = time.time()
-    for step in range(num_steps):
-        optimizer.zero_grad()
-        step_loss = 0.0
-        micro_bs = BATCH_SIZE // grad_accum_steps
-        for micro in range(grad_accum_steps):
-            x, y = make_batch(device, batch_size=micro_bs, seed=seed * 1000 + step * 10 + micro)
-            if use_amp:
-                with torch.autocast(device_type=device.type, dtype=torch.float16 if device.type == "cuda" else torch.bfloat16):
-                    out = model(x, use_checkpoint=use_checkpoint)
-                    loss = F.cross_entropy(out, y) / grad_accum_steps
-                if scaler.is_enabled():
-                    scaler.scale(loss).backward()
-                else:
-                    loss.backward()
-            else:
-                out = model(x, use_checkpoint=use_checkpoint)
-                loss = F.cross_entropy(out, y) / grad_accum_steps
-                loss.backward()
-            step_loss += loss.item() * grad_accum_steps
-        if scaler.is_enabled():
-            scaler.step(optimizer)
-            scaler.update()
-        else:
-            optimizer.step()
-        losses.append(step_loss / grad_accum_steps)
-    sync(device)
-    elapsed = time.time() - t0
-    return {"elapsed_s": elapsed, "final_loss": losses[-1], "losses": losses}
-
-
-def experiment_tensor_creation(device, n=200, shape=(1024, 1024)):
-    t0 = time.time()
-    for _ in range(n):
-        _ = torch.randn(*shape)
-    cpu_time = time.time() - t0
-    t0 = time.time()
-    for _ in range(n):
-        _ = torch.randn(*shape, device=device)
-    sync(device)
-    device_time = time.time() - t0
-    result = {"n_tensors": n, "shape": shape, "cpu_time_s": cpu_time, f"{device.type}_time_s": device_time}
-    print(json.dumps(result, indent=2))
-    return result
-
-
-def experiment_weight_init(device):
-    inits = {
-        "pytorch_default": None,
-        "xavier_uniform": nn.init.xavier_uniform_,
-        "kaiming_normal": lambda w: nn.init.kaiming_normal_(w, nonlinearity="relu"),
-        "zeros": nn.init.zeros_,
-    }
-    results = {}
-    for name, init_fn in inits.items():
-        torch.manual_seed(SEED)
-        model = MLP(init_fn=init_fn)
-        r = train_loop(model, device, seed=SEED)
-        results[name] = {"final_loss": r["final_loss"], "elapsed_s": r["elapsed_s"], "losses": r["losses"]}
-        print(f"  {name}: final_loss={r['final_loss']:.4f} elapsed={r['elapsed_s']:.3f}s")
-    return results
-
-
-def experiment_activation_checkpointing(device):
-    results = {}
-    for use_ckpt in [False, True]:
-        torch.manual_seed(SEED)
-        model = MLP(n_layers=6, hidden=512, init_fn=nn.init.kaiming_normal_)
-        reset_peak_memory(device)
-        r = train_loop(model, device, use_checkpoint=use_ckpt, seed=SEED)
-        mem = peak_memory_mb(device)
-        key = "with_checkpointing" if use_ckpt else "without_checkpointing"
-        results[key] = {"final_loss": r["final_loss"], "elapsed_s": r["elapsed_s"], "peak_mem_mb": mem}
-        print(f"  {key}: final_loss={r['final_loss']:.4f} elapsed={r['elapsed_s']:.3f}s peak_mem_mb={mem}")
-    return results
-
-
-def experiment_gradient_accumulation(device):
-    results = {}
-    for accum in [1, 4]:
-        torch.manual_seed(SEED)
-        model = MLP(init_fn=nn.init.kaiming_normal_)
-        reset_peak_memory(device)
-        r = train_loop(model, device, grad_accum_steps=accum, seed=SEED)
-        mem = peak_memory_mb(device)
-        key = f"grad_accum_{accum}"
-        results[key] = {"final_loss": r["final_loss"], "elapsed_s": r["elapsed_s"], "peak_mem_mb": mem}
-        print(f"  {key}: final_loss={r['final_loss']:.4f} elapsed={r['elapsed_s']:.3f}s peak_mem_mb={mem}")
-    return results
-
-
-def experiment_mixed_precision(device):
-    results = {}
-    for use_amp in [False, True]:
-        torch.manual_seed(SEED)
-        model = MLP(init_fn=nn.init.kaiming_normal_)
-        reset_peak_memory(device)
-        r = train_loop(model, device, use_amp=use_amp, seed=SEED)
-        mem = peak_memory_mb(device)
-        key = "amp" if use_amp else "fp32"
-        results[key] = {"final_loss": r["final_loss"], "elapsed_s": r["elapsed_s"], "peak_mem_mb": mem}
-        print(f"  {key}: final_loss={r['final_loss']:.4f} elapsed={r['elapsed_s']:.3f}s peak_mem_mb={mem}")
-    return results
+proc = subprocess.run([sys.executable, "part3_optimizations.py"], capture_output=True, text=True)
+print(proc.stdout)
+if proc.returncode != 0:
+    print(proc.stderr)
+proc.check_returncode()
 """)
 
 code("""\
-device = get_device()
-print(f"Using device: {device}")
+import glob
+
+result_path = sorted(glob.glob("data/part3_results_*.json"))[-1]
+with open(result_path) as f:
+    part3_results = json.load(f)
+print(f"Loaded {result_path} (device: {part3_results['device']})")
+part3_results
 """)
 
 code("""\
-tensor_creation_results = experiment_tensor_creation(device)
-""")
-
-code("""\
-weight_init_results = experiment_weight_init(device)
+weight_init_results = part3_results["weight_init"]
 
 plt.figure(figsize=(7, 4))
 for name, r in weight_init_results.items():
@@ -628,57 +486,33 @@ plt.xlabel("training step"); plt.ylabel("loss"); plt.legend(); plt.title("Weight
 plt.tight_layout(); plt.savefig("weight_init_losses.png", dpi=120); plt.show()
 """)
 
-code("""\
-checkpointing_results = experiment_activation_checkpointing(device)
-""")
-
-code("""\
-grad_accum_results = experiment_gradient_accumulation(device)
-""")
-
-code("""\
-mixed_precision_results = experiment_mixed_precision(device)
-""")
-
 md("""### Findings
 
-Note on memory numbers: this notebook runs Parts 1-3 in one continuous kernel, so by the time
-these Part 3 cells run, the process already holds the 3M-vector GoogleNews embeddings, the IMDB
-corpus, the fine-tuned Word2Vec model, the sentence-transformer, and the FAISS index in memory.
-`torch.mps.current_allocated_memory()` reports the *process-wide* allocator high-water mark, not a
-per-experiment figure, so the absolute MB values below (~306-318MB) are inflated by that shared
-state -- e.g. checkpointing's peak_mem_mb is identical whether checkpointing is on or off here,
-because the ~300MB of prior-cell memory dwarfs this tiny model's own activations either way. The
-*relative* comparisons within each pair are still meaningful and match a clean, isolated run of the
-same code (`part3_optimizations.py`, run standalone, peak_mem_mb of a few MB instead of hundreds) --
-see report.md for that isolated-process reference run. Final losses and elapsed times below are
-unaffected by this and match the standalone run exactly.
+Numbers below are from the clean subprocess run loaded above (see its printed stdout for the raw
+per-experiment output), not contaminated by Parts 1-2's memory footprint.
 
 - **Tensor creation, CPU vs device**: allocating 200 random 1024x1024 tensors directly on the
-  accelerator (`mps`) was consistently much faster than allocating on CPU (0.04s vs 1.19s here) --
-  creating tensors directly on the target device avoids a separate host allocation + later transfer.
+  accelerator (`mps`) was consistently much faster than allocating on CPU -- creating tensors
+  directly on the target device avoids a separate host allocation + later transfer.
 - **Weight initialization**: with SGD and no normalization layers, `kaiming_normal` actually starts
   and stays at a *higher* loss than PyTorch's default (which is itself a scaled uniform init) over
   just 50 steps -- Kaiming's larger fan-out variance for this shallow ReLU network pushes early
   activations further from stable, so "better for deep ReLU nets" does not automatically mean
   "better in this specific 50-step budget." All-`zeros` init predictably fails to move loss at all
   past floating-point noise (symmetric gradients through the layer).
-- **Activation checkpointing**: on this small 6-layer MLP, the measured peak memory was identical
-  with and without checkpointing *in this shared-process run* (see note above on why) -- both the
-  notebook run and an isolated standalone run of the same code agree that this model is too small
-  for checkpointing's memory savings to show up against fixed framework overhead; that saving is
-  expected to appear on much deeper/wider networks, ideally re-verified on a CUDA GPU with exact
-  per-tensor memory accounting. Wall-clock time was slightly higher with checkpointing here (0.315s
-  vs 0.228s), consistent with the expected recomputation cost when there isn't enough memory
-  pressure for checkpointing to pay for itself.
+- **Activation checkpointing**: on this small 6-layer MLP, measured peak memory was identical with
+  and without checkpointing (a few MB either way) -- this model is too small for checkpointing's
+  memory savings to show up against fixed framework overhead; that saving is expected to appear on
+  much deeper/wider networks, ideally re-verified on a CUDA GPU with exact per-tensor memory
+  accounting.
 - **Gradient accumulation**: accumulating 4 micro-batches of 32 to match an effective batch of 128
-  produced a lower final loss (2.498) than one macro-batch of 128 (2.606) in the same 50 steps (more,
-  smaller gradient updates per epoch-equivalent of data), but took longer in wall-clock time (0.281s
-  vs 0.197s), since the fixed per-step Python/kernel-launch overhead is now paid 4x per optimizer step.
-- **Mixed precision**: `autocast` (bf16 on MPS) was slower than plain fp32 in this run (0.148s vs
-  0.083s) rather than faster. That is expected on Apple's MPS backend, which lacks the dedicated
-  fp16/bf16 tensor-core paths CUDA GPUs have -- mixed precision's speedup is a CUDA-Tensor-Core
-  effect, not a universal one. See report.md for how this is expected to reverse on a CUDA GPU.
+  produced a lower final loss than one macro-batch of 128 in the same 50 steps (more, smaller
+  gradient updates per epoch-equivalent of data), but took longer in wall-clock time, since the
+  fixed per-step Python/kernel-launch overhead is now paid 4x per optimizer step.
+- **Mixed precision**: `autocast` (bf16 on MPS) was slower than plain fp32 in this run rather than
+  faster. That is expected on Apple's MPS backend, which lacks the dedicated fp16/bf16 tensor-core
+  paths CUDA GPUs have -- mixed precision's speedup is a CUDA-Tensor-Core effect, not a universal
+  one. See report.md for how this is expected to reverse on a CUDA GPU.
 """)
 
 nb["cells"] = cells

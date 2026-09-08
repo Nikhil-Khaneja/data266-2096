@@ -100,11 +100,11 @@ throughout; only the technique under test varies. Run locally on Apple Silicon (
 CUDA available on this machine). Full code and printed metrics are in the notebook and
 part3_optimizations.py.
 
-Table below is from part3_optimizations.py run standalone (isolated process, clean memory
-baseline). HW2_GenAI.ipynb runs Parts 1-3 in one continuous kernel, so its own Part 3 cells report
-inflated absolute memory (~300MB, from the Word2Vec/RAG objects already resident in the same
-process) -- final losses and elapsed times are unaffected and match exactly; see the notebook's
-Part 3 "Findings" cell for that caveat and its own numbers.
+Note: since this notebook runs Parts 1-3 in one continuous kernel, measuring memory inline in Part 3
+would be contaminated by the Word2Vec/RAG objects (~300MB) already resident in the same process
+from Parts 1-2. To avoid that, the notebook runs part3_optimizations.py as a fresh subprocess (a
+clean Python process with none of that leftover state) and just loads and displays its JSON
+results -- the table below matches exactly what the notebook itself loads and shows.
 
   technique                  configs compared              time                 memory (mb)   final loss
   Tensor creation            CPU vs mps (200x 1024x1024)    1.32s vs 0.10s        n/a           n/a

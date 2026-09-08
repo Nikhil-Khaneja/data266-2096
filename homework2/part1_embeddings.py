@@ -66,6 +66,16 @@ def main():
     model.build_vocab(sentences)
     print(f"IMDB vocab size: {len(model.wv)}")
 
+    # "Fine-tuning" a pretrained Word2Vec model means: start from the pretrained vectors
+    # instead of random ones, then keep training on new text. gensim doesn't have a single
+    # `fine_tune()` call for this, so it takes three steps:
+    #   1. intersect_word2vec_format() copies in the pretrained vector for every word that's
+    #      also in our IMDB vocab (words only in GoogleNews, not IMDB, are left out).
+    #   2. vectors_lockf is gensim's per-word "is this vector allowed to be updated by
+    #      training" switch. It defaults to locking (freezing) intersected vectors, so we set
+    #      it to all-ones (unlocked) both before and after the intersect call.
+    #   3. build_vocab(..., update=True) merges the GoogleNews vocabulary into our IMDB vocab
+    #      so intersect_word2vec_format has full vocab coverage to match against.
     print("Intersecting with pretrained GoogleNews vectors (fine-tune init) ...")
     model.wv.vectors_lockf = np.ones(len(model.wv), dtype=np.float32)
     model.build_vocab([list(pretrained_kv.key_to_index.keys())], update=True)
@@ -125,8 +135,9 @@ def main():
     with open("homework2/data/part1_results.json", "w") as f:
         json.dump(results, f, indent=2)
 
-    # t-SNE for the most-shifted word: plot its before/after vector plus both
-    # sets of neighbors in one 2D projection.
+    # t-SNE compresses the 300-dim vectors down to 2D so we can plot them. We collect one
+    # list of vectors and a matching list of text labels: the target word's before and after
+    # vectors, plus its neighbors from each, so the plot shows the whole shift at once.
     print(f"\nBuilding t-SNE plot for '{most_shifted}' ...")
     words_for_tsne = [most_shifted]
     vecs = [pretrained_kv[most_shifted]]

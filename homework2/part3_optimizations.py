@@ -10,6 +10,7 @@ matching the same run pattern as HW1's cuda.ipynb.
 """
 import json
 import time
+from pathlib import Path
 
 import torch
 import torch.nn as nn
@@ -70,6 +71,8 @@ class MLP(nn.Module):
         self.layers = nn.ModuleList(
             [nn.Linear(dims[i], dims[i + 1]) for i in range(len(dims) - 1)]
         )
+        # init_fn lets the weight-initialization experiment swap in a different starting
+        # distribution (Xavier, Kaiming, all-zeros, ...) for every Linear layer's weights.
         if init_fn is not None:
             for layer in self.layers:
                 init_fn(layer.weight)
@@ -78,6 +81,10 @@ class MLP(nn.Module):
     def forward(self, x, use_checkpoint=False):
         for i, layer in enumerate(self.layers[:-1]):
             if use_checkpoint:
+                # Activation checkpointing: don't keep this layer's output in memory for
+                # backward; recompute it later instead. Trades extra compute for less memory.
+                # `l=layer` freezes the loop variable for this lambda (Python closures capture
+                # variables by reference, so without this every lambda would see the last layer).
                 x = checkpoint(lambda inp, l=layer: F.relu(l(inp)), x, use_reentrant=False)
             else:
                 x = F.relu(layer(x))
@@ -88,6 +95,8 @@ def train_loop(model, device, num_steps=NUM_STEPS, use_checkpoint=False,
                 grad_accum_steps=1, use_amp=False, seed=SEED):
     model.to(device)
     optimizer = torch.optim.SGD(model.parameters(), lr=0.01)
+    # GradScaler multiplies the loss up before backward and back down before the optimizer
+    # step, so small float16 gradients don't underflow to zero. Only matters for fp16 on CUDA.
     scaler = torch.amp.GradScaler(device.type, enabled=(use_amp and device.type == "cuda"))
 
     losses = []
@@ -95,10 +104,20 @@ def train_loop(model, device, num_steps=NUM_STEPS, use_checkpoint=False,
     for step in range(num_steps):
         optimizer.zero_grad()
         step_loss = 0.0
+        # Gradient accumulation: split one batch of BATCH_SIZE into `grad_accum_steps` smaller
+        # micro-batches, backward() on each (gradients add up), then step the optimizer once.
+        # This simulates training with the full batch size while only ever holding one
+        # micro-batch of activations in memory at a time.
         micro_bs = BATCH_SIZE // grad_accum_steps
         for micro in range(grad_accum_steps):
             x, y = make_batch(device, batch_size=micro_bs, seed=seed * 1000 + step * 10 + micro)
+            # Divide by grad_accum_steps so that summing the gradients from all micro-batches
+            # (via repeated backward() calls, which PyTorch accumulates by default) gives the
+            # same average gradient as one backward() on the full batch would.
             if use_amp:
+                # Mixed precision: run the forward pass (and loss) in float16/bfloat16 instead
+                # of float32. Faster and uses less memory on hardware with dedicated fp16
+                # tensor cores (CUDA GPUs); autocast picks which ops are safe to downcast.
                 with torch.autocast(device_type=device.type, dtype=torch.float16 if device.type == "cuda" else torch.bfloat16):
                     out = model(x, use_checkpoint=use_checkpoint)
                     loss = F.cross_entropy(out, y) / grad_accum_steps
@@ -219,7 +238,9 @@ def main():
     all_results["gradient_accumulation"] = experiment_gradient_accumulation(device)
     all_results["mixed_precision"] = experiment_mixed_precision(device)
 
-    out_path = f"homework2/data/part3_results_{device.type}.json"
+    data_dir = Path(__file__).parent / "data"
+    data_dir.mkdir(exist_ok=True)
+    out_path = data_dir / f"part3_results_{device.type}.json"
     with open(out_path, "w") as f:
         json.dump(all_results, f, indent=2)
     print(f"\nSaved results to {out_path}")
