@@ -3,3 +3,7 @@ __pycache__/
 *.pyc
 .DS_Store
 .venv/
+homework2/.env
+homework2/data/
+homework2/.faiss_index/
+.env
