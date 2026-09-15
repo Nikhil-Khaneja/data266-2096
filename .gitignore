@@ -6,4 +6,5 @@ __pycache__/
 homework2/.env
 homework2/data/
 homework2/.faiss_index/
+homework3/.env
 .env

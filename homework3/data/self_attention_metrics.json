@@ -1,0 +1,14 @@
+{
+  "seq_len": 46,
+  "vocab_size": 39,
+  "unmasked": {
+    "initial_loss": 3.688767433166504,
+    "final_loss": 0.1970602422952652,
+    "next_token_accuracy": 0.8888888955116272
+  },
+  "masked": {
+    "initial_loss": 3.687314748764038,
+    "final_loss": 0.2521636188030243,
+    "next_token_accuracy": 0.8666666746139526
+  }
+}
