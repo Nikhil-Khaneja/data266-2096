@@ -1,0 +1,16 @@
+wrote /work/figures/partD_memory_vs_seqlen_GPU4105186172cae198fd602bf89fd2a67b.png
+
+[fused] quadratic fit: memory_GB = 3.427e-12*seq^2 + 8.112e-06*seq + 9.899e-03
+[naive] quadratic fit: memory_GB = 6.400e-08*seq^2 + 8.192e-06*seq + 8.520e-03
+  -> measured quadratic coefficient a = 6.400e-08 GB per (token^2); report this as your confirmation of the O(seq^2) term.
+
+Latency speedup (fused vs naive), at seq_lens both completed:
+  seq=512: naive=0.046ms  fused=0.024ms  speedup=1.92x
+  seq=1024: naive=0.121ms  fused=0.032ms  speedup=3.74x
+  seq=2048: naive=0.706ms  fused=0.106ms  speedup=6.63x
+  seq=4096: naive=2.451ms  fused=0.437ms  speedup=5.60x
+  seq=8192: naive=9.405ms  fused=1.398ms  speedup=6.73x
+  seq=16384: naive=36.568ms  fused=89.166ms  speedup=0.41x
+  seq=20480: naive=57.376ms  fused=11.387ms  speedup=5.04x
+  seq=24576: naive=1862.812ms  fused=11.288ms  speedup=165.03x
+  seq=32768: naive=4851.671ms  fused=19.801ms  speedup=245.03x

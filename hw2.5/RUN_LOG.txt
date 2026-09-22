@@ -1,0 +1,9 @@
+[2026-09-22T21:09:22] uuid=GPU-41051861-72ca-e198-fd60-2bf89fd2a67b script=benchmark_matmul.py sizes=[1024, 4096, 8192, 16384] precisions=['fp32', 'tf32', 'fp16', 'bf16'] iters=20 trials=5 outputs=/work/results/matmul_precision.csv
+[2026-09-22T21:11:37] uuid=GPU-41051861-72ca-e198-fd60-2bf89fd2a67b script=benchmark_bandwidth_compute.py num_elements=268435456 matmul_n=8192 dtype=fp32 outputs=/work/results/bandwidth_compute.csv
+[2026-09-22T21:14:13] uuid=GPU-41051861-72ca-e198-fd60-2bf89fd2a67b script=benchmark_bandwidth_compute.py num_elements=268435456 matmul_n=8192 dtype=fp32 outputs=/work/results/bandwidth_compute.csv
+[2026-09-22T21:14:50] uuid=GPU-41051861-72ca-e198-fd60-2bf89fd2a67b script=benchmark_attention.py batch=1 heads=16 head_dim=64 dtype=bf16 outputs=/work/results/attention.csv,/work/results/attention_oom_boundary.csv
+[2026-09-22T21:20:31] uuid=GPU-41051861-72ca-e198-fd60-2bf89fd2a67b script=benchmark_attention.py batch=1 heads=16 head_dim=64 dtype=bf16 outputs=/work/results/attention.csv,/work/results/attention_oom_boundary.csv
+[2026-09-22T21:32:23] uuid=GPU-41051861-72ca-e198-fd60-2bf89fd2a67b script=benchmark_attention.py batch=1 heads=16 head_dim=64 dtype=bf16 outputs=/work/results/attention.csv,/work/results/attention_oom_boundary.csv
+[2026-09-22T21:35:33] uuid=GPU-41051861-72ca-e198-fd60-2bf89fd2a67b script=benchmark_attention.py batch=1 heads=16 head_dim=64 dtype=bf16 outputs=/work/results/attention.csv,/work/results/attention_oom_boundary.csv
+[2026-09-22T21:37:04] uuid=GPU-41051861-72ca-e198-fd60-2bf89fd2a67b script=benchmark_attention.py batch=1 heads=16 head_dim=64 dtype=bf16 outputs=/work/results/attention.csv,/work/results/attention_oom_boundary.csv
+[2026-09-22T21:57:43] uuid=GPU-41051861-72ca-e198-fd60-2bf89fd2a67b script=sustained_load.py minutes=20.0 matmul_n=8192 dtype=bf16 outputs=/work/results/thermal_log.csv,/work/results/thermal_throughput.csv

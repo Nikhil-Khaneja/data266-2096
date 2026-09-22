@@ -1,0 +1,22 @@
+GPU: NVIDIA GeForce RTX 5090  UUID: GPU-41051861-72ca-e198-fd60-2bf89fd2a67b
+Fixed config: batch=1 heads=16 head_dim=64 dtype=bf16
+
+=== naive attention ===
+seq=512 ... peak_mem=0.029 GB  latency=0.046 ms
+seq=1024 ... peak_mem=0.084 GB  latency=0.121 ms
+seq=2048 ... peak_mem=0.294 GB  latency=0.706 ms
+seq=4096 ... peak_mem=1.116 GB  latency=2.451 ms
+seq=8192 ... peak_mem=4.371 GB  latency=9.405 ms
+seq=16384 ... peak_mem=17.323 GB  latency=36.555 ms
+No OOM observed up to seq_len=16384; extend --seq-lens to find the boundary on this card.
+
+=== fused attention ===
+seq=512 ... peak_mem=0.017 GB  latency=0.024 ms
+seq=1024 ... peak_mem=0.017 GB  latency=0.032 ms
+seq=2048 ... peak_mem=0.025 GB  latency=0.106 ms
+seq=4096 ... peak_mem=0.042 GB  latency=0.437 ms
+seq=8192 ... peak_mem=0.076 GB  latency=1.398 ms
+seq=16384 ... logged run to /work/RUN_LOG.txt
+peak_mem=0.144 GB  latency=5.098 ms
+No OOM observed up to seq_len=16384; extend --seq-lens to find the boundary on this card.
+

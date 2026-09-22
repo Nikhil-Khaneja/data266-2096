@@ -1,0 +1,15 @@
+Capping PyTorch at 30.20 GiB of 31.84 GiB (fraction 0.948) to block sysmem fallback
+GPU: NVIDIA GeForce RTX 5090  UUID: GPU-41051861-72ca-e198-fd60-2bf89fd2a67b
+Fixed config: batch=1 heads=16 head_dim=64 dtype=bf16
+
+=== naive attention ===
+seq=16384 ... peak_mem=17.323 GB  latency=36.521 ms
+seq=20480 ... peak_mem=27.020 GB  latency=57.268 ms
+No OOM observed up to seq_len=20480; extend --seq-lens to find the boundary on this card.
+
+=== fused attention ===
+seq=16384 ... peak_mem=0.144 GB  latency=5.106 ms
+seq=20480 ... logged run to /work/RUN_LOG.txt
+peak_mem=0.178 GB  latency=7.919 ms
+No OOM observed up to seq_len=20480; extend --seq-lens to find the boundary on this card.
+

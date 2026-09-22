@@ -1,0 +1,11 @@
+## Table HW2.5.1 -- summary for UUID `GPU-41051861-72ca-e198-fd60-2bf89fd2a67b`
+
+| Measurement | Your GPU | Notes |
+|---|---|---|
+| Peak achieved TFLOPS (BF16) | 229.01 | at N=16384 |
+| % of theoretical peak (BF16) | 109.3% | at N=16384 |
+| Effective bandwidth (GB/s) | 1563.7 | 87.3% of spec, fp32 |
+| Naive attention OOM length | 22438 | largest ok=22437 |
+| Fused attention OOM length | -- | no OOM observed / not run |
+| Steady-state / peak throughput | 97.6% |  |
+| Throttle onset (s, or none) | none |  |
