@@ -6,7 +6,7 @@
 - **Memory:** 32 GB GDDR7 (31.8 GiB reported), 512-bit bus, 1792 GB/s spec
 - **Driver:** 610.60 · **CUDA (torch):** 12.8 · **PyTorch:** 2.7.0+cu128 · **Power limit:** 575 W
 - **Environment:** Windows 11 host, Docker Desktop (WSL2 backend), image `pytorch/pytorch:2.7.0-cuda12.8-cudnn9-runtime`, `--gpus all`. The GPU was also driving the display (~1.9 GB VRAM in use by the desktop before runs).
-- **Vendor specs source:** <!-- TODO: replace with NVIDIA RTX Blackwell GPU Architecture whitepaper URL --> 
+- **Vendor specs source:** NVIDIA RTX Blackwell GPU Architecture whitepaper, <URL> 
   Peak numbers used: FP32 104.8 TFLOPS, TF32 tensor 104.8, FP16/BF16 tensor 209.5, FP8 tensor 419 (all dense, **FP32 accumulate** — the whitepaper also lists 2× higher FP16-accumulate figures, which PyTorch matmuls do not use).
 - **GPU time used:** 21:06 → 22:02 UTC, 2026-09-22 ≈ **0.93 GPU-hours** (1× RTX 5090).
 
