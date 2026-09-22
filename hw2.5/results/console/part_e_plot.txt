@@ -1,7 +1,0 @@
-wrote /work/figures/partE_thermal_GPU4105186172cae198fd602bf89fd2a67b.png
-
-No throttling flags observed by nvidia-smi during this run.
-
-Peak throughput (first 30s): 236.58 TFLOPS
-Steady-state throughput (final 5 min, mean): 230.99 TFLOPS
-Steady-state / peak: 97.6%
