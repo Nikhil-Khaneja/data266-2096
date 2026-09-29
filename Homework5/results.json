@@ -1,0 +1,64 @@
+{
+  "baseline": {
+    "rouge": {
+      "rouge1": 0.1424,
+      "rouge2": 0.0364,
+      "rougeL": 0.1295
+    },
+    "avg_words": 7.508982035928144
+  },
+  "r4": {
+    "trainable": 172032,
+    "total": 77133184,
+    "rouge": {
+      "rouge1": 0.4453,
+      "rouge2": 0.1981,
+      "rougeL": 0.3725
+    },
+    "avg_words": 22.263473053892216,
+    "train_loss": 1.6041681213378907,
+    "last_train_loss": 1.5188,
+    "val_loss": [
+      1.3460043668746948,
+      1.3162527084350586,
+      1.3173229694366455
+    ],
+    "time": 367.9832067489624
+  },
+  "r16": {
+    "trainable": 688128,
+    "total": 77649280,
+    "rouge": {
+      "rouge1": 0.4422,
+      "rouge2": 0.191,
+      "rougeL": 0.3659
+    },
+    "avg_words": 23.718562874251496,
+    "train_loss": 1.5517372334798176,
+    "last_train_loss": 1.4575,
+    "val_loss": [
+      1.331911325454712,
+      1.297905683517456,
+      1.2953579425811768
+    ],
+    "time": 348.45092010498047
+  },
+  "demo": {
+    "reference": [
+      "#Person1# joins #Person2#'s interview workshop. They discuss the tips to improve their interview performance.",
+      "#Person1# and Mike are discussing what kind of emotion should be expressed by Mike in this play. They have different understandings."
+    ],
+    "baseline": [
+      "What are some of the things you think of the workshop?",
+      "Let's start with the problem."
+    ],
+    "r4": [
+      "#Person1# is excited to be taking the workshop to prepare for an interview. #Person2# thinks that attitude and friendliness go a long way.",
+      "Mike and #Person1# are discussing the problem. Mike is angry and sad, but Mike thinks his reaction would be one of both anger and sadness."
+    ],
+    "r16": [
+      "#Person1# is excited to be taking the workshop to prepare for an interview. #Person2# thinks that attitude and friendliness go a long way. #Person1# thinks that #Person1# should dress neatly and appropriately.",
+      "Mike and Jason are discussing the problem that Mike is having. Mike thinks Mike's reaction would be one of both anger and sadness. Mike and Jason will try something else."
+    ]
+  }
+}

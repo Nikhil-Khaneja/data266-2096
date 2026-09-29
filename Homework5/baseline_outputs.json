@@ -1,0 +1,12 @@
+[
+  {
+    "dialogue": "#Person1#: Is this the workshop to prepare for an interview?\n#Person2#: This is the interview class. Welcome to our class.\n#Person1#: I am really excited to be taking this workshop so that I can get ready for my interview next week.\n#Person2#: We are all learning things that will help us in our interview. What do you think are some important considerations going into your interview?\n#Person1#: I think that we should dress neatly and appropriately.\n#Person2#: Yes. Second, as you can imagine, attitude and friendliness go a long way.\n#Person1#: Yes, and I always feel much better when I am friendly.\n#Person2#: Believe it or not, the interviewers are as interested in your questions as they are in your answers.\n#Person1#: Any more hints as to what I should do in an interview?\n#Person2#: Always be honest with your answers. The interviewers really do want to know if you will be a good fit for them.",
+    "reference": "#Person1# joins #Person2#'s interview workshop. They discuss the tips to improve their interview performance.",
+    "baseline": "What are some of the things you think of the workshop?"
+  },
+  {
+    "dialogue": "#Person1#: OK, that's a cut! Let's start from the beginning, everyone.\n#Person2#: What was the problem that time?\n#Person1#: The feeling was all wrong, Mike. She is telling you that she doesn't want to see you any more, but I want to get more anger from you. You're acting hurt and sad, but that's not how your character would act in this situation.\n#Person2#: But Jason and Laura have been together for three years. Don't you think his reaction would be one of both anger and sadness?\n#Person1#: At this point, no. I think he would react the way most guys would, and then later on, we would see his real feelings.\n#Person2#: I'm not so sure about that.\n#Person1#: Let's try it my way, and you can see how you feel when you're saying your lines. After that, if it still doesn't feel right, we can try something else.",
+    "reference": "#Person1# and Mike are discussing what kind of emotion should be expressed by Mike in this play. They have different understandings.",
+    "baseline": "Let's start with the problem."
+  }
+]

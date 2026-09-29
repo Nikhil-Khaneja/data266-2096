@@ -1,0 +1,270 @@
+RUN_LOG.txt — HW5 (SID4=2096)
+
+=== HW5_LoRA.ipynb ===
+Run start: 2026-09-29 14:26 PDT
+Run end:   2026-09-29 14:40 PDT
+Environment: local venv (.venv at the repo root), Python 3.9.6, macOS arm64 (Apple M-series), device=mps,
+torch 2.8.0, transformers 4.57.6, peft 0.17.1, datasets 4.5.0, rouge_score 0.1.2
+Command: ../.venv/bin/python -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 HW5_LoRA.ipynb
+
+Console output (all cell outputs, progress bars removed):
+
+SID4=2096 SEED=2096 SLICE=96 HP_ID=2 CLS_A=6 CLS_B=9
+
+/Users/nk/Documents/GEN-AI/data266-2096/.venv/lib/python3.9/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+
+mps
+2.8.0
+
+DatasetDict({
+    train: Dataset({
+        features: ['id', 'dialogue', 'summary', 'topic'],
+        num_rows: 1999
+    })
+    validation: Dataset({
+        features: ['id', 'dialogue', 'summary', 'topic'],
+        num_rows: 499
+    })
+    test: Dataset({
+        features: ['id', 'dialogue', 'summary', 'topic'],
+        num_rows: 499
+    })
+})
+
+test rows: 499 unique test dialogues: 167
+Dataset({
+    features: ['input', 'target'],
+    num_rows: 1000
+})
+
+Sample 1
+INPUT:
+Summarize the following conversation.
+
+#Person1#: Hello Martin, long time no see. I heard you went to France to study, how was that?
+#Person2#: I was only there for a year, then I took a year off to travel around Europe.
+#Person1#: Where did you go?
+#Person2#: I went to Switzerland first and then Germany in Austria. I was planning to end my trip in Italy, but it didn't work out.
+#Person1#: Oh well, is it good to be back?
+#Person2#: Of course, but I'm returning to France to finish my degree. It's a four-year program.
+#Person1#: Oh, so you're just back to Beijing to visit your family?
+#Person2#: Yeah, I'm here for another 2 months.
+#Person1#: Any plans?
+#Person2#: In July, my mother is turning 70, so we'll do something special for her. Next month we're going to drive to the coast, then I will be back to France before September first.
+#Person1#: Good for you, do you think you could fit me into your busy schedule?
+#Person2#: Ha, I can always make time for my friends, how about tonight?
+#Person1#: Deal.
+
+Summary:
+TARGET:
+Martin tells #Person1# about his experience in Europe. Martin is back in Beijing to visit his family and will return to France to finish his degree. #Person1# and Martin decide to meet tonight.
+--------------------------------------------------------------------------------
+Sample 2
+INPUT:
+Summarize the following conversation.
+
+#Person1#: Excuse me, do you have a few minutes? I work for the Star Bookstore, and we are doing a survey about people's reading habits. I want to ask you a couple of questions.
+#Person2#: Yes, alright. What would you like to know?
+#Person1#: Well, what kinds of books do you prefer to read?
+#Person2#: Hmm, I absolutely love adventure stories best. I am also interested in historical novels. And recently, I've read several biographies.
+#Person1#: OK. Where do you buy your books? In stores or on the Internet?
+#Person2#: About 2/3 of my books are bought from online bookstores. Sometimes I go to a bookstore if I see something interesting in the window. I also borrow books from friends or from the library.
+#Person1#: Great. Thank you for your time. Have a nice day.
+#Person2#: No problem. Good day to you.
+
+Summary:
+TARGET:
+#Person1# surveys #Person2# about #Person2#'s reading habits. #Person2# loves adventure stories and about 2/3 of #Person2#'s books are bought from online bookstores.
+--------------------------------------------------------------------------------
+
+Token indices sequence length is longer than the specified maximum sequence length for this model (678 > 512). Running this sequence through the model will result in indexing errors
+
+input tokens  max: 1156 mean: 233.7 over 512: 21
+target tokens max: 155 mean: 40.6
+Dataset({
+    features: ['input_ids', 'attention_mask', 'labels'],
+    num_rows: 1000
+})
+
+Dialogue 1 (unique test dialogue 32 )
+#Person1#: Is this the workshop to prepare for an interview?
+#Person2#: This is the interview class. Welcome to our class.
+#Person1#: I am really excited to be taking this workshop so that I can get ready for my interview next week.
+#Person2#: We are all learning things that will help us in our interview. What do you think are some important considerations going into your interview?
+#Person1#: I think that we should dress neatly and appropriately.
+#Person2#: Yes. Second, as you can imagine, attitude and friendliness go a long way.
+#Person1#: Yes, and I always feel much better when I am friendly.
+#Person2#: Believe it or not, the interviewers are as interested in your questions as they are in your answers.
+#Person1#: Any more hints as to what I should do in an interview?
+#Person2#: Always be honest with your answers. The interviewers really do want to know if you will be a good fit for them.
+
+REFERENCE: #Person1# joins #Person2#'s interview workshop. They discuss the tips to improve their interview performance.
+BASELINE:  What are some of the things you think of the workshop?
+================================================================================
+Dialogue 2 (unique test dialogue 33 )
+#Person1#: OK, that's a cut! Let's start from the beginning, everyone.
+#Person2#: What was the problem that time?
+#Person1#: The feeling was all wrong, Mike. She is telling you that she doesn't want to see you any more, but I want to get more anger from you. You're acting hurt and sad, but that's not how your character would act in this situation.
+#Person2#: But Jason and Laura have been together for three years. Don't you think his reaction would be one of both anger and sadness?
+#Person1#: At this point, no. I think he would react the way most guys would, and then later on, we would see his real feelings.
+#Person2#: I'm not so sure about that.
+#Person1#: Let's try it my way, and you can see how you feel when you're saying your lines. After that, if it still doesn't feel right, we can try something else.
+
+REFERENCE: #Person1# and Mike are discussing what kind of emotion should be expressed by Mike in this play. They have different understandings.
+BASELINE:  Let's start with the problem.
+================================================================================
+
+saved baseline_outputs.json
+
+Baseline ROUGE: {'rouge1': 0.1424, 'rouge2': 0.0364, 'rougeL': 0.1295}
+Baseline avg summary length (words): 7.5
+Reference avg summary length (words): 19.3
+
+flan-t5-small total parameters: 76961152
+
+Total parameters:     77649280
+Trainable parameters: 688128
+Trainable %: 0.886
+
+lora.Linear(
+  (base_layer): Linear(in_features=512, out_features=384, bias=False)
+  (lora_dropout): ModuleDict(
+    (default): Dropout(p=0.05, inplace=False)
+  )
+  (lora_A): ModuleDict(
+    (default): Linear(in_features=512, out_features=16, bias=False)
+  )
+  (lora_B): ModuleDict(
+    (default): Linear(in_features=16, out_features=384, bias=False)
+  )
+  (lora_embedding_A): ParameterDict()
+  (lora_embedding_B): ParameterDict()
+  (lora_magnitude_vector): ModuleDict()
+)
+
+Final training loss (avg over run): 1.5517
+Training time: 348.5 s
+
+step  train_loss
+25 1.8929
+50 1.6908
+75 1.6358
+100 1.5598
+125 1.5561
+150 1.5158
+175 1.557
+200 1.5204
+225 1.5491
+250 1.4563
+275 1.4973
+300 1.465
+325 1.4996
+350 1.4225
+375 1.4575
+validation loss after each epoch: [1.3319, 1.2979, 1.2954]
+last logged training loss: 1.4575
+
+saved adapter to lora_r16_adapter/
+
+Dialogue 1
+REFERENCE:       #Person1# joins #Person2#'s interview workshop. They discuss the tips to improve their interview performance.
+FINE-TUNED r=16: #Person1# is excited to be taking the workshop to prepare for an interview. #Person2# thinks that attitude and friendliness go a long way. #Person1# thinks that #Person1# should dress neatly and appropriately.
+================================================================================
+Dialogue 2
+REFERENCE:       #Person1# and Mike are discussing what kind of emotion should be expressed by Mike in this play. They have different understandings.
+FINE-TUNED r=16: Mike and Jason are discussing the problem that Mike is having. Mike thinks Mike's reaction would be one of both anger and sadness. Mike and Jason will try something else.
+================================================================================
+
+Dialogue 1
+REFERENCE:           #Person1# joins #Person2#'s interview workshop. They discuss the tips to improve their interview performance.
+BEFORE (baseline):   What are some of the things you think of the workshop?
+AFTER  (LoRA r=16):  #Person1# is excited to be taking the workshop to prepare for an interview. #Person2# thinks that attitude and friendliness go a long way. #Person1# thinks that #Person1# should dress neatly and appropriately.
+================================================================================
+Dialogue 2
+REFERENCE:           #Person1# and Mike are discussing what kind of emotion should be expressed by Mike in this play. They have different understandings.
+BEFORE (baseline):   Let's start with the problem.
+AFTER  (LoRA r=16):  Mike and Jason are discussing the problem that Mike is having. Mike thinks Mike's reaction would be one of both anger and sadness. Mike and Jason will try something else.
+================================================================================
+
+ROUGE on 167 unique test dialogues
+baseline:   {'rouge1': 0.1424, 'rouge2': 0.0364, 'rougeL': 0.1295} avg words: 7.5
+LoRA r=16:  {'rouge1': 0.4422, 'rouge2': 0.191, 'rougeL': 0.3659} avg words: 23.7
+
+Total parameters:     77133184
+Trainable parameters: 172032
+Trainable %: 0.223
+
+Final training loss (avg over run): 1.6042
+Training time: 368.0 s
+validation loss after each epoch: [1.346, 1.3163, 1.3173]
+last logged training loss: 1.5188
+
+saved adapter to lora_r4_adapter/
+
+Dialogue 1
+REFERENCE:  #Person1# joins #Person2#'s interview workshop. They discuss the tips to improve their interview performance.
+BASELINE:   What are some of the things you think of the workshop?
+LoRA r=4:   #Person1# is excited to be taking the workshop to prepare for an interview. #Person2# thinks that attitude and friendliness go a long way.
+LoRA r=16:  #Person1# is excited to be taking the workshop to prepare for an interview. #Person2# thinks that attitude and friendliness go a long way. #Person1# thinks that #Person1# should dress neatly and appropriately.
+================================================================================
+Dialogue 2
+REFERENCE:  #Person1# and Mike are discussing what kind of emotion should be expressed by Mike in this play. They have different understandings.
+BASELINE:   Let's start with the problem.
+LoRA r=4:   Mike and #Person1# are discussing the problem. Mike is angry and sad, but Mike thinks his reaction would be one of both anger and sadness.
+LoRA r=16:  Mike and Jason are discussing the problem that Mike is having. Mike thinks Mike's reaction would be one of both anger and sadness. Mike and Jason will try something else.
+================================================================================
+
+baseline  ROUGE: {'rouge1': 0.1424, 'rouge2': 0.0364, 'rougeL': 0.1295}  avg words: 7.5
+LoRA r=4  ROUGE: {'rouge1': 0.4453, 'rouge2': 0.1981, 'rougeL': 0.3725}  avg words: 22.3  trainable: 172032  val loss: 1.3173  time: 368.0
+LoRA r=16 ROUGE: {'rouge1': 0.4422, 'rouge2': 0.191, 'rougeL': 0.3659}  avg words: 23.7  trainable: 688128  val loss: 1.2954  time: 348.5
+
+unique test dialogue 127  ROUGE-L: 0.127
+REFERENCE: Mr. Smith tells #Person1# that he is 27 and gets a B.A. in Economics at Yale University. During the last five years, he has worked in a bank for $500 a week.
+BASELINE:  M: I'm sorry, Mr. Smith. I'm not sure what to do.
+r=4:       Mr. Smith went to Yale University and he has a B.A. in Economics. Mr. Smith tells Mr. Smith how old he is.
+r=16:      Mr. Smith tells Mr. Smith how old Mr. Smith is. Mr. Smith tells Mr. Smith how old Mr. Smith is. Mr. Smith tells Mr. Smith how old Mr. Smith is.
+--------------------------------------------------------------------------------
+unique test dialogue 78  ROUGE-L: 0.129
+REFERENCE: #Person1# is interviewing #Person2#. They discuss department #Person2# wants to work in, salary, and fringe benefits.
+BASELINE:  What is the name of the company?
+r=4:       #Person2# tells #Person1# about the company's company. #Person1# is paid 2, 000 yuan per month plus allowances and bonus. #Person2# is paid 2, 500 yuan monthly and after three months he would get a raise if his work is satisfactory.
+r=16:      #Person2# tells #Person1# the company is one of the largest and best in this field of business. It mainly produces toys for children and employs more than 10, 000 people throughout the world. The president now is Mr. Jackson. The Shanghai branch was founded five years ago with a staff of more than 2, 000 people throughout the world. The starting salary for a clerk in the company is 2,500 yuan monthly and after three months he would get a raise if his work is satisfactory. #Person1# offers semi-annual bonus, a small bonus at
+--------------------------------------------------------------------------------
+unique test dialogue 24  ROUGE-L: 0.133
+REFERENCE: #Person1# is interviewing #Person2# about #Person2#'s ability and previous experience.
+BASELINE:  I am a student engineer and I have been a student engineer for over a decade.
+r=4:       #Person2# is a student engineer who took charge of understanding of mechanical strength and corrosion resistance of various materials.
+r=16:      #Person2# is a student engineer who took charge of understanding of the mechanical strength and corrosion resistance of various materials.
+--------------------------------------------------------------------------------
+unique test dialogue 42  ROUGE-L: 0.143
+REFERENCE: #Person1# gives suggestions on job choices to #Person2#. #Person2# likes interactive media.
+BASELINE:  W: I'm not sure. I'm not sure. I'm not sure.
+r=4:       #Person2# wants to become a TV news director. #Person1# wants to become a TV news director.
+r=16:      #Person2# wants to become a TV news director. #Person1# wants to become a TV news director.
+--------------------------------------------------------------------------------
+
+saved results.json
+
+Notes / errors from earlier attempts:
+- 2026-09-29 01:22 PDT: the notebook hung for ~45 min with no output. A faulthandler stack dump
+  showed it stuck importing TensorFlow from inside transformers
+  (tensorflow/python/platform/self_check.py, "[mutex.cc : 452] RAW: Lock blocking").
+  TensorFlow is installed in the venv from HW1 and its import deadlocks after torch is loaded.
+  Fixed by setting os.environ["USE_TF"] = "0" before importing transformers.
+- 2026-09-29 02:18 PDT: ran to completion, but test rows 96 and 97 were the same dialogue (the
+  test split has 167 unique dialogues in 499 rows, ~3 references each). Those results were
+  discarded; the notebook now groups the test split by dialogue and uses multi-reference ROUGE
+  on all 167 unique dialogues.
+- 2026-09-29 13:37 PDT: full Restart & Run All in JupyterLab (headless Chrome) as a check.
+  21/21 cells ran with no errors, and every loss, ROUGE score and generated summary matched the
+  02:40 PDT run (the first run with the deduplicated test set) exactly. The saved adapter weights
+  were byte-identical. Only training time differed
+  (247.9 s / 355.3 s vs 620.7 s / 609.3 s).
+- 2026-09-29 14:23 PDT: after moving the repo to data266-2096, `../.venv/bin/jupyter` failed with
+  "bad interpreter: /Users/nk/Documents/GEN-AI/homework1/.venv/bin/python3: no such file or
+  directory" (venv scripts have the old absolute path). Ran with `python -m nbconvert` instead.
+  This final run matches the earlier runs exactly except for training time.
+- Warning during tokenization (expected, handled by truncation=True, max_length=512):
+  "Token indices sequence length is longer than the specified maximum sequence length for this
+  model (678 > 512)". 21 of the 1000 training dialogues are longer than 512 tokens.
