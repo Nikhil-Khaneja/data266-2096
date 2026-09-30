@@ -1,0 +1,538 @@
+RUN_LOG.txt — HW6 (SID4=2096)
+
+=== HW6_SSL.ipynb ===
+Run start: 2026-09-30 15:46 (local time of the GPU machine)
+Run end:   2026-09-30 16:03
+Environment: NVIDIA GeForce RTX 5090 (32 GB, driver 610.60), Windows 11 Pro, device=cuda,
+Python 3.12.10, torch 2.8.0+cu128, torchvision 0.23.0+cu128, CUDA 12.8
+Command (run inside homework6/): python -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 HW6_SSL.ipynb
+Earlier attempt: a full run on my laptop (Apple M5, mps) was stopped during Part C to switch the
+augmentations and optimizer settings to the ones in Demo 6, the final numbers are only from the run above.
+
+nbconvert console (stderr):
+[NbConvertApp] Converting notebook HW6_SSL.ipynb to notebook
+RuntimeWarning: Proactor event loop does not implement add_reader family of methods required for zmq. (Windows only, harmless)
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. (default on Windows, harmless)
+[NbConvertApp] Writing 4365363 bytes to HW6_SSL.ipynb
+
+Console output (all cell outputs):
+
+SID4=2096 SEED=2096 SLICE=96 HP_ID=2 CLS_A=6 CLS_B=9
+
+cuda
+2.8.0+cu128 0.23.0+cu128
+start: 2026-09-30 15:46:49
+
+train: (5000, 3, 96, 96) test: (8000, 3, 96, 96) unlabeled: (100000, 3, 96, 96)
+classes: ['airplane', 'bird', 'car', 'cat', 'deer', 'dog', 'horse', 'monkey', 'ship', 'truck']
+CLS_A = 6 horse  CLS_B = 9 truck
+
+labeled subset: (500, 3, 96, 96) per class: [50 50 50 50 50 50 50 50 50 50]
+
+mean: [0.44671061635017395, 0.4398098289966583, 0.4066464602947235] std: [0.26034098863601685, 0.2565772831439972, 0.2712673842906952]
+
+Part A start: 2026-09-30 15:47:23
+ResNet-18 encoder parameters: 11176512
+
+supervised epoch  1  loss 2.2721  train acc 0.174
+
+supervised epoch  2  loss 1.7966  train acc 0.316
+
+supervised epoch  3  loss 1.7278  train acc 0.362
+
+supervised epoch  4  loss 1.6316  train acc 0.412
+
+supervised epoch  5  loss 1.5294  train acc 0.426
+
+supervised epoch  6  loss 1.4350  train acc 0.474
+
+supervised epoch  7  loss 1.2951  train acc 0.492
+
+supervised epoch  8  loss 1.2172  train acc 0.538
+
+supervised epoch  9  loss 1.1527  train acc 0.606
+
+supervised epoch 10  loss 1.0293  train acc 0.632
+
+supervised epoch 11  loss 0.8834  train acc 0.686
+
+supervised epoch 12  loss 0.7639  train acc 0.746
+
+supervised epoch 13  loss 0.7434  train acc 0.766
+
+supervised epoch 14  loss 0.6952  train acc 0.752
+
+supervised epoch 15  loss 0.6493  train acc 0.798
+
+Part A test accuracy: 0.4530  (4.7 s)
+Part A end: 2026-09-30 15:47:28
+
+Rotation batch x: (128, 3, 96, 96) Rotation labels r: (128,)
+First 16 rotation labels: [1, 3, 3, 0, 3, 2, 0, 1, 2, 1, 1, 1, 3, 1, 1, 3]
+
+Part B start: 2026-09-30 15:47:29
+x: (128, 3, 96, 96)
+z (embedding): (128, 512)
+logits: (128, 4)
+Example logits[0]: [0.4722215  0.39811966 0.3478496  0.977076  ]
+  step 000 | loss 1.422 | batch_acc 0.211
+
+  step 150 | loss 1.111 | batch_acc 0.508
+
+  step 300 | loss 1.153 | batch_acc 0.539
+
+  step 450 | loss 1.076 | batch_acc 0.578
+
+  step 600 | loss 0.813 | batch_acc 0.703
+
+  step 750 | loss 0.855 | batch_acc 0.648
+
+[ROT SSL epoch 1] mean_loss 1.0323 | mean_acc 0.558 | 16s | 2026-09-30 15:47:45
+  step 000 | loss 0.900 | batch_acc 0.656
+
+  step 150 | loss 0.780 | batch_acc 0.711
+
+  step 300 | loss 0.827 | batch_acc 0.695
+
+  step 450 | loss 0.824 | batch_acc 0.656
+
+  step 600 | loss 0.820 | batch_acc 0.711
+
+  step 750 | loss 0.773 | batch_acc 0.719
+
+[ROT SSL epoch 2] mean_loss 0.8304 | mean_acc 0.663 | 16s | 2026-09-30 15:48:01
+  step 000 | loss 0.740 | batch_acc 0.734
+
+  step 150 | loss 0.767 | batch_acc 0.672
+
+  step 300 | loss 0.736 | batch_acc 0.719
+
+  step 450 | loss 0.877 | batch_acc 0.617
+
+  step 600 | loss 0.557 | batch_acc 0.766
+
+  step 750 | loss 0.837 | batch_acc 0.633
+
+[ROT SSL epoch 3] mean_loss 0.7445 | mean_acc 0.701 | 16s | 2026-09-30 15:48:18
+  step 000 | loss 0.654 | batch_acc 0.711
+
+  step 150 | loss 0.739 | batch_acc 0.742
+
+  step 300 | loss 0.732 | batch_acc 0.688
+
+  step 450 | loss 0.670 | batch_acc 0.703
+
+  step 600 | loss 0.637 | batch_acc 0.742
+
+  step 750 | loss 0.575 | batch_acc 0.812
+
+[ROT SSL epoch 4] mean_loss 0.6889 | mean_acc 0.726 | 16s | 2026-09-30 15:48:34
+  step 000 | loss 0.814 | batch_acc 0.625
+
+  step 150 | loss 0.700 | batch_acc 0.688
+
+  step 300 | loss 0.629 | batch_acc 0.750
+
+  step 450 | loss 0.688 | batch_acc 0.750
+
+  step 600 | loss 0.740 | batch_acc 0.734
+
+  step 750 | loss 0.620 | batch_acc 0.758
+
+[ROT SSL epoch 5] mean_loss 0.6451 | mean_acc 0.744 | 16s | 2026-09-30 15:48:50
+  step 000 | loss 0.528 | batch_acc 0.805
+
+  step 150 | loss 0.589 | batch_acc 0.766
+
+  step 300 | loss 0.540 | batch_acc 0.789
+
+  step 450 | loss 0.679 | batch_acc 0.688
+
+  step 600 | loss 0.511 | batch_acc 0.820
+
+  step 750 | loss 0.543 | batch_acc 0.820
+
+[ROT SSL epoch 6] mean_loss 0.6110 | mean_acc 0.760 | 16s | 2026-09-30 15:49:07
+  step 000 | loss 0.532 | batch_acc 0.758
+
+  step 150 | loss 0.504 | batch_acc 0.812
+
+  step 300 | loss 0.521 | batch_acc 0.797
+
+  step 450 | loss 0.551 | batch_acc 0.797
+
+  step 600 | loss 0.559 | batch_acc 0.773
+
+  step 750 | loss 0.645 | batch_acc 0.766
+
+[ROT SSL epoch 7] mean_loss 0.5859 | mean_acc 0.771 | 16s | 2026-09-30 15:49:23
+  step 000 | loss 0.628 | batch_acc 0.758
+
+  step 150 | loss 0.606 | batch_acc 0.727
+
+  step 300 | loss 0.502 | batch_acc 0.781
+
+  step 450 | loss 0.648 | batch_acc 0.719
+
+  step 600 | loss 0.591 | batch_acc 0.773
+
+  step 750 | loss 0.618 | batch_acc 0.750
+
+[ROT SSL epoch 8] mean_loss 0.5623 | mean_acc 0.782 | 16s | 2026-09-30 15:49:40
+  step 000 | loss 0.373 | batch_acc 0.883
+
+  step 150 | loss 0.612 | batch_acc 0.773
+
+  step 300 | loss 0.653 | batch_acc 0.734
+
+  step 450 | loss 0.480 | batch_acc 0.828
+
+  step 600 | loss 0.607 | batch_acc 0.758
+
+  step 750 | loss 0.457 | batch_acc 0.859
+
+[ROT SSL epoch 9] mean_loss 0.5430 | mean_acc 0.789 | 16s | 2026-09-30 15:49:56
+  step 000 | loss 0.525 | batch_acc 0.789
+
+  step 150 | loss 0.463 | batch_acc 0.805
+
+  step 300 | loss 0.480 | batch_acc 0.812
+
+  step 450 | loss 0.576 | batch_acc 0.742
+
+  step 600 | loss 0.556 | batch_acc 0.805
+
+  step 750 | loss 0.496 | batch_acc 0.820
+
+[ROT SSL epoch 10] mean_loss 0.5266 | mean_acc 0.795 | 16s | 2026-09-30 15:50:13
+  step 000 | loss 0.559 | batch_acc 0.781
+
+  step 150 | loss 0.434 | batch_acc 0.852
+
+  step 300 | loss 0.441 | batch_acc 0.820
+
+  step 450 | loss 0.447 | batch_acc 0.828
+
+  step 600 | loss 0.487 | batch_acc 0.805
+
+  step 750 | loss 0.623 | batch_acc 0.711
+
+[ROT SSL epoch 11] mean_loss 0.5070 | mean_acc 0.803 | 16s | 2026-09-30 15:50:29
+  step 000 | loss 0.496 | batch_acc 0.820
+
+  step 150 | loss 0.546 | batch_acc 0.773
+
+  step 300 | loss 0.432 | batch_acc 0.852
+
+  step 450 | loss 0.649 | batch_acc 0.781
+
+  step 600 | loss 0.491 | batch_acc 0.812
+
+  step 750 | loss 0.412 | batch_acc 0.828
+
+[ROT SSL epoch 12] mean_loss 0.4923 | mean_acc 0.810 | 16s | 2026-09-30 15:50:45
+  step 000 | loss 0.587 | batch_acc 0.781
+
+  step 150 | loss 0.526 | batch_acc 0.773
+
+  step 300 | loss 0.539 | batch_acc 0.797
+
+  step 450 | loss 0.407 | batch_acc 0.859
+
+  step 600 | loss 0.523 | batch_acc 0.797
+
+  step 750 | loss 0.466 | batch_acc 0.812
+
+[ROT SSL epoch 13] mean_loss 0.4782 | mean_acc 0.816 | 16s | 2026-09-30 15:51:02
+  step 000 | loss 0.439 | batch_acc 0.859
+
+  step 150 | loss 0.524 | batch_acc 0.797
+
+  step 300 | loss 0.676 | batch_acc 0.742
+
+  step 450 | loss 0.475 | batch_acc 0.836
+
+  step 600 | loss 0.424 | batch_acc 0.859
+
+  step 750 | loss 0.532 | batch_acc 0.812
+
+[ROT SSL epoch 14] mean_loss 0.4667 | mean_acc 0.822 | 18s | 2026-09-30 15:51:20
+  step 000 | loss 0.433 | batch_acc 0.820
+
+  step 150 | loss 0.494 | batch_acc 0.797
+
+  step 300 | loss 0.577 | batch_acc 0.750
+
+  step 450 | loss 0.390 | batch_acc 0.891
+
+  step 600 | loss 0.462 | batch_acc 0.828
+
+  step 750 | loss 0.377 | batch_acc 0.859
+
+[ROT SSL epoch 15] mean_loss 0.4547 | mean_acc 0.826 | 18s | 2026-09-30 15:51:37
+rotation pretraining time: 248.8 s
+
+rotation prediction accuracy on test images (4 rotations each): 0.8642
+
+trainable parameters: 5130 (only the linear layer)
+rotation linear epoch  1  loss 2.2576  train acc 0.138
+
+rotation linear epoch  2  loss 2.1157  train acc 0.290
+rotation linear epoch  3  loss 2.0322  train acc 0.296
+
+rotation linear epoch  4  loss 1.9571  train acc 0.370
+rotation linear epoch  5  loss 1.9022  train acc 0.366
+
+rotation linear epoch  6  loss 1.8699  train acc 0.364
+rotation linear epoch  7  loss 1.8393  train acc 0.382
+
+rotation linear epoch  8  loss 1.7971  train acc 0.396
+rotation linear epoch  9  loss 1.7818  train acc 0.418
+
+rotation linear epoch 10  loss 1.7546  train acc 0.442
+rotation linear epoch 11  loss 1.7407  train acc 0.430
+
+rotation linear epoch 12  loss 1.7323  train acc 0.438
+rotation linear epoch 13  loss 1.7403  train acc 0.428
+
+rotation linear epoch 14  loss 1.7325  train acc 0.434
+rotation linear epoch 15  loss 1.7157  train acc 0.434
+
+rotation linear epoch 16  loss 1.7202  train acc 0.430
+rotation linear epoch 17  loss 1.7074  train acc 0.418
+
+rotation linear epoch 18  loss 1.6883  train acc 0.448
+rotation linear epoch 19  loss 1.7025  train acc 0.454
+
+rotation linear epoch 20  loss 1.7057  train acc 0.424
+encoder checksum before: 238712.61852866586 after: 238712.61852866586 unchanged: True
+
+Part B test accuracy (frozen rotation encoder + linear): 0.4041
+Part B end: 2026-09-30 15:51:42
+
+SimCLR subset: unlabeled index 96 to 20095 (20000, 3, 96, 96)
+
+loss identical views: 0.0928  loss random views: 2.6212
+
+Part C start: 2026-09-30 15:51:42
+
+SimCLR batch x1: (128, 3, 96, 96) x2: (128, 3, 96, 96)
+h1/h2 (encoder embeddings): (128, 512) (128, 512)
+z1/z2 (projected): (128, 128) (128, 128)
+Sim matrix shape: (256, 256)
+Top-left 6x6 (values):
+[[5.    4.919 4.874 4.92  4.92  4.874]
+ [4.919 5.    4.799 4.908 4.86  4.879]
+ [4.874 4.799 5.    4.874 4.903 4.781]
+ [4.92  4.908 4.874 5.    4.907 4.857]
+ [4.92  4.86  4.903 4.907 5.    4.82 ]
+ [4.874 4.879 4.781 4.857 4.82  5.   ]]
+NT-Xent loss (one batch, before training): 5.5003
+
+  step 000 | loss 5.461
+
+  step 150 | loss 2.320
+
+[SimCLR epoch 1] mean_loss 3.1067 | contrastive acc 0.492 | 34s | 2026-09-30 15:52:17
+  step 000 | loss 2.271
+
+  step 150 | loss 2.105
+
+[SimCLR epoch 2] mean_loss 2.2049 | contrastive acc 0.823 | 33s | 2026-09-30 15:52:50
+
+  step 000 | loss 2.098
+
+  step 150 | loss 1.910
+
+[SimCLR epoch 3] mean_loss 2.0236 | contrastive acc 0.894 | 34s | 2026-09-30 15:53:24
+
+  step 000 | loss 1.962
+
+  step 150 | loss 1.857
+
+[SimCLR epoch 4] mean_loss 1.9378 | contrastive acc 0.925 | 34s | 2026-09-30 15:53:58
+
+  step 000 | loss 1.937
+
+  step 150 | loss 1.837
+
+[SimCLR epoch 5] mean_loss 1.8675 | contrastive acc 0.943 | 34s | 2026-09-30 15:54:32
+
+  step 000 | loss 1.815
+
+  step 150 | loss 1.878
+
+[SimCLR epoch 6] mean_loss 1.8177 | contrastive acc 0.955 | 34s | 2026-09-30 15:55:07
+
+  step 000 | loss 1.872
+
+  step 150 | loss 1.704
+
+[SimCLR epoch 7] mean_loss 1.7732 | contrastive acc 0.965 | 34s | 2026-09-30 15:55:41
+
+  step 000 | loss 1.677
+
+  step 150 | loss 1.859
+
+[SimCLR epoch 8] mean_loss 1.7471 | contrastive acc 0.971 | 34s | 2026-09-30 15:56:15
+
+  step 000 | loss 1.766
+
+  step 150 | loss 1.744
+
+[SimCLR epoch 9] mean_loss 1.7260 | contrastive acc 0.974 | 34s | 2026-09-30 15:56:49
+  step 000 | loss 1.627
+
+  step 150 | loss 1.703
+
+[SimCLR epoch 10] mean_loss 1.6962 | contrastive acc 0.978 | 34s | 2026-09-30 15:57:24
+
+  step 000 | loss 1.699
+
+  step 150 | loss 1.643
+
+[SimCLR epoch 11] mean_loss 1.6769 | contrastive acc 0.981 | 34s | 2026-09-30 15:57:58
+
+  step 000 | loss 1.710
+
+  step 150 | loss 1.659
+
+[SimCLR epoch 12] mean_loss 1.6578 | contrastive acc 0.982 | 35s | 2026-09-30 15:58:33
+
+  step 000 | loss 1.718
+
+  step 150 | loss 1.577
+
+[SimCLR epoch 13] mean_loss 1.6421 | contrastive acc 0.984 | 45s | 2026-09-30 15:59:18
+
+  step 000 | loss 1.635
+
+  step 150 | loss 1.667
+
+[SimCLR epoch 14] mean_loss 1.6286 | contrastive acc 0.985 | 44s | 2026-09-30 16:00:02
+
+  step 000 | loss 1.605
+
+  step 150 | loss 1.614
+
+[SimCLR epoch 15] mean_loss 1.6121 | contrastive acc 0.988 | 36s | 2026-09-30 16:00:38
+
+  step 000 | loss 1.607
+
+  step 150 | loss 1.557
+
+[SimCLR epoch 16] mean_loss 1.6023 | contrastive acc 0.988 | 34s | 2026-09-30 16:01:12
+
+  step 000 | loss 1.613
+
+  step 150 | loss 1.633
+
+[SimCLR epoch 17] mean_loss 1.5913 | contrastive acc 0.990 | 34s | 2026-09-30 16:01:46
+
+  step 000 | loss 1.573
+
+  step 150 | loss 1.529
+
+[SimCLR epoch 18] mean_loss 1.5776 | contrastive acc 0.990 | 35s | 2026-09-30 16:02:21
+
+  step 000 | loss 1.589
+
+  step 150 | loss 1.587
+
+[SimCLR epoch 19] mean_loss 1.5684 | contrastive acc 0.991 | 34s | 2026-09-30 16:02:55
+
+  step 000 | loss 1.539
+
+  step 150 | loss 1.546
+
+[SimCLR epoch 20] mean_loss 1.5606 | contrastive acc 0.992 | 34s | 2026-09-30 16:03:29
+SimCLR pretraining time: 706.6 s
+
+trainable parameters: 5130 (only the linear layer)
+
+simclr linear epoch  1  loss 2.0136  train acc 0.282
+
+
+simclr linear epoch  2  loss 1.5411  train acc 0.468
+
+simclr linear epoch  3  loss 1.3962  train acc 0.490
+simclr linear epoch  4  loss 1.3200  train acc 0.508
+
+simclr linear epoch  5  loss 1.2633  train acc 0.556
+simclr linear epoch  6  loss 1.2383  train acc 0.560
+
+simclr linear epoch  7  loss 1.1930  train acc 0.568
+simclr linear epoch  8  loss 1.1695  train acc 0.592
+
+simclr linear epoch  9  loss 1.1511  train acc 0.604
+simclr linear epoch 10  loss 1.1416  train acc 0.588
+
+simclr linear epoch 11  loss 1.1130  train acc 0.608
+simclr linear epoch 12  loss 1.1054  train acc 0.602
+
+simclr linear epoch 13  loss 1.1042  train acc 0.620
+simclr linear epoch 14  loss 1.1004  train acc 0.622
+
+simclr linear epoch 15  loss 1.0891  train acc 0.608
+simclr linear epoch 16  loss 1.0691  train acc 0.624
+
+simclr linear epoch 17  loss 1.0642  train acc 0.622
+simclr linear epoch 18  loss 1.0700  train acc 0.614
+
+simclr linear epoch 19  loss 1.0724  train acc 0.614
+simclr linear epoch 20  loss 1.0557  train acc 0.630
+encoder checksum before: 74149.9165757266 after: 74149.9165757266 unchanged: True
+
+Part C test accuracy (frozen SimCLR encoder + linear): 0.5069
+Part C end: 2026-09-30 16:03:33
+
+model                                    test accuracy
+A supervised, 500 labels                 0.4530
+B rotation SSL + linear (frozen)         0.4041
+C SimCLR + linear (frozen)               0.5069
+class        A sup   B rot  C simclr
+airplane     0.723   0.603     0.656
+bird         0.412   0.292     0.311
+car          0.463   0.594     0.594
+cat          0.233   0.351     0.290
+deer         0.411   0.190     0.522
+dog          0.292   0.121     0.287
+horse        0.550   0.539     0.691
+monkey       0.415   0.516     0.620
+ship         0.619   0.569     0.565
+truck        0.412   0.266     0.531
+
+A most confused (true -> predicted): car->truck (189), cat->deer (168), ship->airplane (159)
+B most confused (true -> predicted): deer->horse (281), truck->car (214), truck->ship (208)
+C most confused (true -> predicted): dog->monkey (179), ship->airplane (173), cat->dog (167)
+
+Supervised (8000, 512)
+Rotation SSL (8000, 512)
+SimCLR (8000, 512)
+query test indices: [7586, 131, 3021, 2497] classes: ['horse', 'truck', 'monkey', 'bird']
+
+query 7586 (horse)
+  Supervised    ['dog', 'dog', 'monkey', 'cat', 'cat']  same class: 0 / 5
+  Rotation SSL  ['cat', 'monkey', 'deer', 'deer', 'deer']  same class: 0 / 5
+  SimCLR        ['dog', 'monkey', 'horse', 'horse', 'horse']  same class: 3 / 5
+query 131 (truck)
+  Supervised    ['truck', 'car', 'deer', 'car', 'ship']  same class: 1 / 5
+  Rotation SSL  ['ship', 'truck', 'airplane', 'airplane', 'ship']  same class: 1 / 5
+  SimCLR        ['truck', 'truck', 'horse', 'truck', 'car']  same class: 3 / 5
+query 3021 (monkey)
+  Supervised    ['horse', 'cat', 'dog', 'horse', 'bird']  same class: 0 / 5
+  Rotation SSL  ['monkey', 'bird', 'dog', 'dog', 'bird']  same class: 1 / 5
+  SimCLR        ['monkey', 'truck', 'bird', 'monkey', 'deer']  same class: 2 / 5
+query 2497 (bird)
+  Supervised    ['cat', 'monkey', 'monkey', 'monkey', 'dog']  same class: 0 / 5
+  Rotation SSL  ['bird', 'monkey', 'cat', 'monkey', 'cat']  same class: 1 / 5
+  SimCLR        ['monkey', 'dog', 'horse', 'monkey', 'monkey']  same class: 0 / 5
+
+Supervised    precision@5 on test set: 0.3873   5-NN accuracy (500 labeled bank): 0.4371
+Rotation SSL  precision@5 on test set: 0.3858   5-NN accuracy (500 labeled bank): 0.3638
+
+SimCLR        precision@5 on test set: 0.4542   5-NN accuracy (500 labeled bank): 0.4321
+random retrieval would give precision@5 = 0.1
+
+saved results.json
+end: 2026-09-30 16:03:38
