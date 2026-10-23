@@ -5,11 +5,15 @@ baseline (per task.md, no HW4.5 number carries forward to HW5).
 
 ## Dataset and split
 
-- Dataset: `kazanova/sentiment140`
+- Dataset: `kazanova/sentiment140` (same dataset used for HW4.a and every
+  part of HW4.5, per instructor clarification -- never re-sampled)
 - SLICE: 0 (rows 0-4999, or fewer if the dataset has fewer remaining -- see
   part_4a_bert output for the exact row range used)
 - SEED: 42
-- Split: 70% train / 15% validation / 15% test
+- Split: 70% train / 15% validation / 15% test (same split/SEED reused for
+  every part)
+- GPU used: recorded per run via `nvidia-smi -L` in each kernel's output
+  (see `results/` and `RUN_LOG.txt`)
 
 ## Table HW4.1 -- Serving comparison (HW4.a)
 
@@ -36,9 +40,10 @@ baseline (per task.md, no HW4.5 number carries forward to HW5).
 | 8-bit optimiser | | | | |
 | Best combination | | | | |
 
-## Part C -- Multi-GPU
+## Part C -- Multi-GPU (optional per instructor clarification)
 
-- Pairing used: Kaggle "GPU T4 x2" (homogeneous, single-node, PCIe)
+- Pairing used: Kaggle "GPU T4 x2" (homogeneous, single-node, PCIe), or
+  "Part C skipped (optional)" if not completed
 - Throughput vs single-GPU baseline:
 - Scaling efficiency:
 - Communication overhead per step:

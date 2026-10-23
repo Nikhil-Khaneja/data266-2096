@@ -32,6 +32,22 @@ Follow the build order in the approved plan: part_4a_bert -> part_4a_vllm
 part_d_serving -> part_e_analysis -> tag `hw4-5`. Each part: write script,
 commit, push to Kaggle, poll, pull results, commit results + docs.
 
+## Instructor clarifications (received after scaffold was built)
+
+- Part C (two GPUs at once) is **optional** -- lab GPU demand is high. We
+  still attempt it via Kaggle's free "GPU T4 x2" since it costs nothing,
+  but it does not block the rest of the submission; if it can't be
+  completed, `METRICS.md` gets "Part C skipped (optional)".
+- HW4.a and HW4.5 **must use the same data**: same dataset, same row range
+  (SLICE), same 70/15/15 split with the same SEED, no reshuffling. Our
+  choice of `kazanova/sentiment140`, `SLICE=0`, `SEED=42` is therefore
+  locked in for every part of both HW4.a and HW4.5 -- it is picked once in
+  `part_4a_bert` and reused everywhere, never re-sampled.
+- GPU: one GPU is enough for the whole assignment (lab 5090/4090, Colab,
+  Kaggle, or own GPU all acceptable). Must record which GPU was used via
+  `nvidia-smi -L` output or a screenshot -- every Kaggle kernel script
+  prints this and it's captured in `results/`/`RUN_LOG.txt`.
+
 ## Known decisions (don't re-litigate these)
 
 - Dataset = `kazanova/sentiment140`, `SLICE = 0`, `SEED = 42` -- no
