@@ -41,10 +41,21 @@ def find_sentiment140_csv():
 
 
 def write_gpu_info():
-    out = subprocess.run(["nvidia-smi", "-L"], capture_output=True, text=True)
+    lines = []
+    if torch.cuda.is_available():
+        lines.append("cuda available: yes")
+        lines.append("device name: " + torch.cuda.get_device_name(0))
+    else:
+        lines.append("cuda available: no")
+    try:
+        out = subprocess.run(["nvidia-smi", "-L"], capture_output=True, text=True)
+        lines.append(out.stdout.strip())
+    except FileNotFoundError:
+        lines.append("nvidia-smi not found on PATH in this container")
+    text = "\n".join(lines)
     with open(os.path.join(OUT_DIR, "gpu_info.txt"), "w") as f:
-        f.write(out.stdout)
-    print("GPU:", out.stdout.strip())
+        f.write(text)
+    print("GPU info:\n" + text)
 
 
 class SentimentDataset(Dataset):
