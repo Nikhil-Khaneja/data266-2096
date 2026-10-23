@@ -1,0 +1,1 @@
+# append-only, one line per run, written by common/run_log.py: ISO timestamp | gpu_uuid | message

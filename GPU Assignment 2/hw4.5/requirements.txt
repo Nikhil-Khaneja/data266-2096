@@ -1,0 +1,9 @@
+torch
+transformers
+datasets
+scikit-learn
+pandas
+matplotlib
+vllm
+bitsandbytes
+accelerate
