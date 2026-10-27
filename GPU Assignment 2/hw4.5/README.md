@@ -44,9 +44,7 @@ part_4a_vllm/              HW4.a: vLLM inference + HF pipeline baseline
 part_a_batch_scaling/      HW4.5 Part A: batch doubling to OOM
 part_b_memory_techniques/  HW4.5 Part B: AMP, grad checkpointing,
                            grad accumulation, 8-bit optimizer
-part_c_multi_gpu/          HW4.5 Part C: DDP on Kaggle's two T4s
 part_d_serving/            HW4.5 Part D: vLLM re-run + KV-cache scaling
-part_e_analysis/           HW4.5 Part E: GPU-hours, recommended config
 results/                   CSVs from each run, GPU-UUID tagged
 figures/                   PNGs from each run
 METRICS.md                 HW4.5 summary tables
@@ -56,12 +54,26 @@ RUN_LOG.txt                append-only, GPU-UUID-tagged run log
 
 ## Running a part
 
-Each part follows the same shape:
+Most parts (`part_4a_bert`, `part_a_batch_scaling`, `part_b_memory_techniques`)
+run directly with the local embeddable Python, which has torch/transformers/
+bitsandbytes installed:
 
-1. Write/update the script under `part_<name>/`.
-2. Run it directly: `C:\Users\nikhil3.ADS-A51-836-10\pytools\python312\python.exe part_<name>\<script>.py`.
-3. Check the output under `results/part_<name>/`, append to `RUN_LOG.txt`
-   (done automatically by `common/run_log.log(...)`), update `METRICS.md`.
+```
+C:\Users\nikhil3.ADS-A51-836-10\pytools\python312\python.exe part_<name>\<script>.py
+```
+
+The vLLM parts (`part_4a_vllm`, `part_d_serving`) run inside the official
+`vllm/vllm-openai` Docker image instead, since vLLM has no native Windows
+wheel at all. Docker Desktop must be running (`Start-Process` it if
+`docker ps` fails), then:
+
+```
+docker run --rm --gpus all -v "<hw4.5 path>:/workspace" -v "<hw4.5 path>\local_data\hf_cache:/root/.cache/huggingface" --entrypoint python3 vllm/vllm-openai:latest /workspace/part_<name>/<script>.py
+```
+
+Either way: check the output under `results/part_<name>/`, append to
+`RUN_LOG.txt` (done automatically by `common/run_log.log(...)` for the
+non-Docker scripts), update `METRICS.md`.
 
 ## Credentials
 
