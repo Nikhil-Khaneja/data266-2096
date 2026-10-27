@@ -107,10 +107,14 @@ def evaluate_accuracy(model, test_dataset, device, batch_size=16):
 def sweep_max_batch(train_dataset, device, gpu_vram_mib, run_step_fn, build_model_fn, build_optimizer_fn, start_batch=16):
     """Doubles batch size (same approach as Part A) until peak memory
     exceeds native VRAM or a RuntimeError/OOM is raised. Returns
-    (rows, largest_ok_batch)."""
+    (rows, largest_clean_batch) -- rows includes the over-VRAM
+    fallback row (if any) for the record, but largest_clean_batch is
+    the last one that stayed within native VRAM, which is what should
+    be used for any subsequent full training run (the fallback batch
+    is 10-100x slower, same artifact as Part A, not representative)."""
     rows = []
     batch_size = start_batch
-    largest_ok_batch = None
+    largest_clean_batch = None
     while True:
         try:
             model = build_model_fn(device)
@@ -135,16 +139,14 @@ def sweep_max_batch(train_dataset, device, gpu_vram_mib, run_step_fn, build_mode
                 "epoch_seconds": epoch_seconds,
             }
             print(result)
-            if peak_memory_gb > gpu_vram_mib / 1024.0:
-                rows.append(result)
-                largest_ok_batch = batch_size
-                break
             rows.append(result)
-            largest_ok_batch = batch_size
+            if peak_memory_gb > gpu_vram_mib / 1024.0:
+                break
+            largest_clean_batch = batch_size
             batch_size *= 2
         except (torch.cuda.OutOfMemoryError, RuntimeError):
             torch.cuda.empty_cache()
             break
         if batch_size > len(train_dataset) * 4:
             break
-    return rows, largest_ok_batch
+    return rows, largest_clean_batch
