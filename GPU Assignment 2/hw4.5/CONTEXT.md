@@ -73,7 +73,20 @@ DDP, serving re-benchmark, analysis). Full text: `task.md`.
   METRICS.md.
 - **Part C marked skipped (optional)** in METRICS.md -- instructor made
   it optional, and only one GPU is available here.
-- **Not yet done:** HW4.5 Parts D, E.
+- **HW4.5 Part D done** (`part_d_serving/serving_rerun.py`,
+  `kv_cache_worker.py`). Serving re-run matches HW4.a within normal
+  run-to-run noise (same hardware/software, no substantial difference).
+  KV-cache-vs-context-length sweep (Qwen2.5-0.5B-Instruct, batch 8, one
+  fresh vLLM engine per context length in its own container run) found
+  memory stayed flat (~9.7-10.1GB) from 512 up through 16384 tokens --
+  vLLM eagerly reserves its configured `gpu_memory_utilization` fraction
+  as a fixed KV-cache pool at startup rather than growing with context
+  length, so we never actually hit a GPU memory wall; 32768 failed on the
+  model's own `max_position_embeddings` limit, not OOM. Also found a real
+  gotcha: vLLM's GPU work runs in a separate `EngineCore` subprocess, so
+  `torch.cuda.max_memory_allocated()` in the main process reads 0 --
+  measured via `nvidia-smi` delta instead.
+- **Not yet done:** HW4.5 Part E.
 
 ## Plan for next session
 

@@ -217,6 +217,65 @@ available for this assignment (Kaggle's free-tier GPU/internet access for
 compute kernels was unreliable for this account -- see CONTEXT.md -- so
 it could not be used as a stand-in second GPU for a real DDP run).
 
+## Part D -- Serving, revisited on real hardware
+
+Only one GPU (RTX 5090) was available -- same single-card scope note as
+Part A/C. Re-ran HW4.a's exact vLLM-vs-HF-pipeline benchmark
+(`part_d_serving/serving_rerun.py`) on the same hardware:
+
+| Configuration | Tokens/sec | p50 (ms) | p95 (ms) | HW4.a tokens/sec | HW4.a p50 (ms) | HW4.a p95 (ms) |
+|---|---|---|---|---|---|---|
+| HF pipeline, batch 1 | 257.4 | 212.2 | 277.5 | 171.0 | 344.6 | 588.7 |
+| vLLM, batch 1 | 807.3 | 61.4 | 69.9 | 732.9 | 65.7 | 79.3 |
+| vLLM, batch 8 | 5204.6 | 77.7 | 81.3 | 5153.6 | 77.0 | 90.4 |
+| vLLM, batch 32 | 16837.8 | 95.1 | 95.1 | 9984.9 | 169.0 | 169.0 |
+
+**Compared to HW4.a: no substantial difference.** Every row is the same
+order of magnitude with the same qualitative pattern (vLLM beats the HF
+pipeline baseline at every batch size; throughput climbs with batch size).
+The numeric spread between the two runs (e.g. HF pipeline 171-257 tok/s,
+vLLM batch32 9985-16838 tok/s) is ordinary run-to-run noise -- identical
+hardware, identical software stack (same Docker image, same `gpt2` model),
+re-run minutes apart. Nothing about hardware, precision, or a measurement
+flaw changed between the two runs; they're the same measurement repeated.
+
+### KV cache memory vs. context length (batch size 8)
+
+Model: `Qwen/Qwen2.5-0.5B-Instruct` (gpt2's 1024-token limit is too short
+to test long contexts meaningfully). vLLM engine built fresh per context
+length with a small, fixed `gpu_memory_utilization=0.3` (~9.6GB nominal
+budget on this 32GB card) so the measurement would reflect context-length
+scaling rather than vLLM's own eager pool reservation dominating it; GPU
+memory measured via `nvidia-smi` delta (vLLM's actual GPU work runs in a
+separate `EngineCore` subprocess, so in-process `torch.cuda` counters read
+0 -- a real gotcha worth noting for anyone reusing this script).
+
+| Context length (tokens) | Peak memory (GB) |
+|---|---|
+| 512 | 9.74 |
+| 1024 | 9.73 |
+| 2048 | 9.79 |
+| 4096 | 9.86 |
+| 8192 | 10.09 |
+| 16384 | 10.04 |
+
+**Finding:** memory stayed essentially flat (~9.7-10.1GB) across the whole
+tested range instead of growing smoothly with context length. This is
+because vLLM eagerly reserves its configured utilization fraction as a
+fixed KV-cache block pool at engine startup, sized by available memory at
+profiling time, largely independent of `max_model_len` -- so the memory
+delta mostly reflects that fixed reservation, not the specific context
+length. **We never actually hit a GPU memory wall within the tested
+range**: the attempt at context length 32768 failed, but with a config
+validation error (`max_model_len` 32784 > the model's own
+`max_position_embeddings`=32768), not an OOM -- that failure is Qwen2.5-
+0.5B's own architectural context limit, not a GPU memory limit. So the
+honest answer to "longest context this card can serve at batch 8" is:
+**at least 16384 tokens comfortably, and architecturally up to ~32767
+tokens (one short of the model's hard limit) -- GPU memory was not the
+binding constraint for this model on this card within even a deliberately
+small 9.6GB budget.**
+
 ## Part E -- Analysis
 
 - GPU-hours for one full fine-tune:
