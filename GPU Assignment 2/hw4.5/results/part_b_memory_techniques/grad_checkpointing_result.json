@@ -1,0 +1,8 @@
+{
+  "technique": "gradient_checkpointing",
+  "max_batch_size": 256,
+  "throughput_samples_per_sec": 678.8219723060524,
+  "peak_memory_gb": 20.063043117523193,
+  "final_eval_accuracy": 0.824,
+  "wall_clock_seconds": 25.7799551486969
+}
