@@ -84,12 +84,40 @@ model's predictions on 5 custom sentences (all correct):
 
 ## Table HW4.1 -- Serving comparison (HW4.a)
 
+Model: `gpt2` (different from the BERT classifier in part_4a_bert), on the
+local RTX 5090, inside the official `vllm/vllm-openai` Docker image.
+64 prompts per configuration, `max_new_tokens=50`.
+
 | Configuration | Tokens/sec | p50 latency (ms) | p95 latency (ms) |
 |---|---|---|---|
-| HF pipeline, batch 1 | | | |
-| vLLM, batch 1 | | | |
-| vLLM, batch 8 | | | |
-| vLLM, batch 32 | | | |
+| HF pipeline, batch 1 | 171.0 | 344.6 | 588.7 |
+| vLLM, batch 1 | 732.9 | 65.7 | 79.3 |
+| vLLM, batch 8 | 5153.6 | 77.0 | 90.4 |
+| vLLM, batch 32 | 9984.9 | 169.0 | 169.0 |
+
+(vLLM batch 32's p50 and p95 are identical because 64 prompts fit in
+exactly 2 rounds of 32 -- see part_4a_vllm/benchmark.py's documented
+per-round latency approximation.)
+
+Custom prompt/model demo: prompt "Write a one-sentence review of a GPU
+that can train BERT in under a minute:" -> gpt2 (a base, non-instruct
+model) continued with a rambling multi-sentence completion rather than a
+single review sentence, which is expected -- full output in
+`results/part_4a_vllm/custom_prompt_demo.txt`.
+
+**At which batch size does per-request latency become worse than the
+baseline while total throughput is still improving, and which number
+matters for an interactive application?** Never, in this run: vLLM's p50
+latency stays at or below the HF pipeline baseline at every batch size
+tested (65.7-169.0ms vs. the baseline's 344.6ms), even as batch size
+climbs from 1 to 32 and throughput rises almost 60x (732.9 to 9984.9
+tok/s). Batch 32 does start to cost latency relative to vLLM's own batch
+1 (169.0ms vs 65.7ms, from queuing more requests per round), so if this
+trend continued to larger batches, per-request latency would eventually
+exceed the baseline while throughput kept climbing. For an interactive
+application, p50/p95 **latency** is what matters (the user feels each
+response), not aggregate throughput, which only matters for a batch/
+offline workload or overall serving cost.
 
 ## HW4 baseline (carried into HW4.5 only)
 

@@ -1,0 +1,5 @@
+{
+  "model_name": "gpt2",
+  "max_new_tokens": 50,
+  "total_prompts": 64
+}

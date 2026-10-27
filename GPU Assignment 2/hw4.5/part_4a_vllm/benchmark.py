@@ -11,9 +11,9 @@ Benchmarks:
 Same total number of prompts (64) at every configuration, for a fair
 throughput comparison. max_new_tokens fixed at 50 for all configurations.
 """
+import csv
 import json
 import os
-import statistics
 import time
 
 import torch
@@ -130,8 +130,11 @@ def main():
         run_vllm_at_batch_size(llm, prompts, batch_size, rows)
     run_custom_prompt_demo(llm)
 
-    import pandas as pd
-    pd.DataFrame(rows).to_csv(os.path.join(OUT_DIR, "serving_comparison.csv"), index=False)
+    csv_path = os.path.join(OUT_DIR, "serving_comparison.csv")
+    with open(csv_path, "w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+        writer.writeheader()
+        writer.writerows(rows)
     with open(os.path.join(OUT_DIR, "config.json"), "w") as f:
         json.dump({
             "model_name": MODEL_NAME,

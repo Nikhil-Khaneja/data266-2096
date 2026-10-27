@@ -40,9 +40,15 @@ DDP, serving re-benchmark, analysis). Full text: `task.md`.
   1x1 confusion matrix). Fixed by moving SLICE to 797500 (straddles the
   class boundary) and hardening `confusion_matrix(..., labels=[0,1])`.
   Real results are in `METRICS.md` and `results/part_4a_bert/`.
-- **Not yet done:** HW4.a's vLLM inference part (`part_4a_vllm`), and all
-  of HW4.5 Parts A-E. vLLM's Windows support is poor -- will need to check
-  whether it runs natively here or needs WSL when we get to that part.
+- **HW4.a vLLM inference done** (`part_4a_vllm/benchmark.py`). vLLM has no
+  native Windows wheel at all (confirmed: `pip install vllm --only-binary`
+  finds zero versions), so it runs via Docker Desktop's WSL2 backend using
+  the official `vllm/vllm-openai` image with `--gpus all` passthrough
+  (confirmed working: `nvidia-smi` inside a test container sees the RTX
+  5090 fine). Model used: `gpt2`. Real results in `METRICS.md` and
+  `results/part_4a_vllm/`. The container image lacks pandas -- the script
+  writes CSV with the stdlib `csv` module instead.
+- **Not yet done:** all of HW4.5 Parts A-E.
 
 ## Plan for next session
 

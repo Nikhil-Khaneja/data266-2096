@@ -1,0 +1,7 @@
+prompt: Write a one-sentence review of a GPU that can train BERT in under a minute:
+generated: 
+
+If you're wondering how fast or slow the GPU can be trained, the answer is a little bit trickier.
+
+For the fastest GPU, the GPU can take up to 4 cycles of human-developed training, and to train it exactly the same way that the human can.
+
