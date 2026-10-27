@@ -135,6 +135,36 @@ offline workload or overall serving cost.
 | 8-bit optimiser | | | | |
 | Best combination | | | | |
 
+## Part A -- Batch scaling to the memory wall
+
+Only one GPU was available for this assignment (RTX 5090, 32GB) -- per the
+instructor's clarification that one GPU is enough, this section reports
+single-card results and does not compute a cross-card VRAM/batch-size
+ratio (there is no second card's numbers to form one from).
+
+| Batch size | Throughput (samples/sec) | Peak memory (GB) | Time/epoch (s) |
+|---|---|---|---|
+| 16 | 450.4 | 2.44 | 7.77 |
+| 32 | 566.8 | 3.65 | 6.17 |
+| 64 | 667.1 | 5.99 | 5.25 |
+| 128 | 715.6 | 10.71 | 4.89 |
+| 256 | 782.6 | 20.09 | 4.47 |
+| 512 | 5.8 | 38.76 | 601.89 |
+
+Largest batch that ran within native 32GB VRAM: **256**. Batch 512
+technically completed, but `peak_memory_gb` (38.76) exceeds the card's
+physical VRAM -- Windows' WDDM driver silently spilled into "shared GPU
+memory" (system RAM over PCIe) instead of raising a clean out-of-memory
+error, which collapsed throughput by ~135x (782.6 -> 5.8 samples/sec) and
+epoch time from 4.47s to 601.9s. Batch 1024 then hard-crashed the process
+(exit code 255, no Python traceback -- not a catchable
+`torch.cuda.OutOfMemoryError`) once even that fallback was exhausted.
+
+Throughput stops improving (and in fact collapses) beyond **batch 256**
+-- see `figures/part_a_throughput_vs_batch_size.png`. Since only one card
+was tested, whether this is "the same on both cards" cannot be answered
+here.
+
 ## Part C -- Multi-GPU (optional per instructor clarification)
 
 - Pairing used: Kaggle "GPU T4 x2" (homogeneous, single-node, PCIe), or

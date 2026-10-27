@@ -48,7 +48,17 @@ DDP, serving re-benchmark, analysis). Full text: `task.md`.
   5090 fine). Model used: `gpt2`. Real results in `METRICS.md` and
   `results/part_4a_vllm/`. The container image lacks pandas -- the script
   writes CSV with the stdlib `csv` module instead.
-- **Not yet done:** all of HW4.5 Parts A-E.
+- **HW4.5 Part A done** (`part_a_batch_scaling/run.py` + `plot.py`). Found
+  a genuine platform quirk: at batch 512, Windows' WDDM driver silently
+  fell back to "shared GPU memory" (system RAM over PCIe) instead of
+  raising a clean OOM, reporting peak memory of 38.76GB on a 32GB card
+  and collapsing throughput ~135x. Batch 1024 then hard-crashed the
+  process (exit 255, no catchable Python exception). Real memory wall
+  (native VRAM) is batch 256. Hardened `run.py`'s exception handling
+  (catches `RuntimeError` too, and treats peak_memory exceeding VRAM as
+  hitting the wall) for future reruns, though the data already collected
+  from the original run's log was used directly (no need to re-run).
+- **Not yet done:** HW4.5 Parts B, C (optional), D, E.
 
 ## Plan for next session
 

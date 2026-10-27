@@ -129,11 +129,21 @@ def main():
         try:
             result = try_batch_size(train_dataset, batch_size, device)
             print(result)
+            # On Windows, exceeding the card's dedicated VRAM does not always
+            # raise a clean OutOfMemoryError -- the WDDM driver can silently
+            # spill into "shared GPU memory" (system RAM over PCIe) instead,
+            # which still "succeeds" but at a catastrophic throughput cost.
+            # Treat that as having hit the memory wall too, and stop here.
+            if result["peak_memory_gb"] > gpu_identity.get("vram_total_mib", 0) / 1024.0:
+                print("batch size", batch_size, "exceeded native VRAM (shared-memory fallback); stopping")
+                rows.append(result)
+                largest_ok_batch = batch_size
+                break
             rows.append(result)
             largest_ok_batch = batch_size
             batch_size *= 2
-        except torch.cuda.OutOfMemoryError:
-            print("OOM at batch size", batch_size)
+        except (torch.cuda.OutOfMemoryError, RuntimeError):
+            print("OOM/failure at batch size", batch_size)
             oom_batch = batch_size
             torch.cuda.empty_cache()
             break
