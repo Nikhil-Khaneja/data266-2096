@@ -2,3 +2,6 @@
 2026-10-27T02:55:58.382602 | GPU-432bcb97-ebf3-3d3c-a0fe-a64503dca2c7 | part_4a_bert: fine-tune done, peak_mem_gb=2.477778434753418 wall_clock_s=40.30274295806885
 2026-10-27T04:16:19.727441 | GPU-432bcb97-ebf3-3d3c-a0fe-a64503dca2c7 | part_b amp: max_batch=1024 acc=0.7893333333333333
 2026-10-27T04:20:20.647935 | GPU-432bcb97-ebf3-3d3c-a0fe-a64503dca2c7 | part_b amp: max_batch=512 acc=0.8186666666666667
+2026-10-27T04:23:29.871829 | GPU-432bcb97-ebf3-3d3c-a0fe-a64503dca2c7 | part_b grad_checkpointing: max_batch=256 acc=0.824
+2026-10-27T04:26:30.729388 | GPU-432bcb97-ebf3-3d3c-a0fe-a64503dca2c7 | part_b grad_accumulation: effective_batch=256 acc=0.8226666666666667
+2026-10-27T04:29:45.566813 | GPU-432bcb97-ebf3-3d3c-a0fe-a64503dca2c7 | part_b eight_bit_optimizer: max_batch=256 acc=0.8186666666666667
