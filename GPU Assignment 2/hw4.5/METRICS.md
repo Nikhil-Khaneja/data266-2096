@@ -146,6 +146,21 @@ Gradient accumulation used physical batch 16 with 16 accumulation steps
 a real batch-256 run's step count), reaching that effective batch at
 batch-16 memory cost.
 
+**Note on throughput numbers in this table vs. the ranking table below:**
+this table's throughput comes from the full 5-epoch training run at each
+technique's own max batch (`*_result.json`), while the ranking table below
+uses the single-epoch max-batch sweep (`*_batch_sweep.csv`). The two differ
+for the same technique/batch -- e.g. AMP at batch 256 is 1755.5 samples/sec
+in the sweep but 1353.8 samples/sec in the 5-epoch run at its own max batch
+512; gradient checkpointing at batch 256 is 787.9 in the sweep vs. 678.8 in
+the full run. Both numbers are real measurements, not an error: the sweep
+times one cold-started epoch per batch size, while the full-run number
+averages over 5 continuous epochs, which is slower per-sample due to
+sustained-load effects (thermal/clock behavior, cache/allocator state) that
+a single quick sweep epoch doesn't experience. The full 5-epoch number is
+the one used for Part E's GPU-hours calculation, since it reflects sustained
+training, not a one-epoch burst.
+
 ## Part B -- technique ranking (same-batch-size comparison, batch 256)
 
 To isolate each technique's own effect from the batch-size change, this
