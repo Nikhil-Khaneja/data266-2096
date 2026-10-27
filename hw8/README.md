@@ -8,11 +8,18 @@ lives in a single notebook: `ddpm_ddim.ipynb`.
 - **(a) Forward diffusion** -- `q_sample` implements
   `x_t = sqrt(alpha_bar_t) * x0 + sqrt(1 - alpha_bar_t) * eps`, visualized on
   one MNIST image at t = 0, 10, 30, 60, 100.
-- **(b) Mini DDPM** -- a plain CNN (`NoisePredictorCNN`): 4 conv layers, ReLU
-  activations, no downsampling (so output shape always matches input shape),
-  conditioned on the timestep via a sinusoidal embedding projected to a
-  per-layer channel bias. Trained with `MSE(eps, eps_theta(x_t, t))` for 50
-  epochs, batch size 128, on the full 60,000-image MNIST train set.
+- **(b) Mini DDPM** -- a small U-Net (`UNetNoisePredictor`, 586,817
+  parameters): two downsampling stages (28x28 -> 14x14 -> 7x7) with a
+  bottleneck, then two upsampling stages with skip connections back to
+  28x28, so the output shape always matches the input shape. 10 conv
+  layers total (well over the assignment's minimum of 4), each followed
+  by ReLU, conditioned on the timestep via a sinusoidal embedding
+  projected to a per-layer channel bias. Trained with
+  `MSE(eps, eps_theta(x_t, t))` for 50 epochs, batch size 128, on the full
+  60,000-image MNIST train set. An earlier, simpler flat 4-conv CNN (no
+  downsampling) was tried first and is discussed in the notebook's
+  comparison table -- the U-Net gives visibly smoother, more coherent
+  strokes for a real but modest cost in training/sampling time.
 - **(c) DDPM sampling** -- standard ancestral reverse sampling (DDPM paper
   Algorithm 2), 100 steps.
 - **(d) DDIM sampling** -- deterministic (eta=0) sampling over a strided

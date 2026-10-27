@@ -33,3 +33,29 @@ follows:
 All numbers in the notebook (training loss per epoch, sampling timings,
 generated images) come from an actual run on this machine's RTX 5090, not
 from AI estimation.
+
+## Iteration: flat CNN -> U-Net
+
+After the first pass (flat 4-conv CNN), the user asked whether this was
+the best achievable result and whether the assignment suggested a
+specific architecture. Checked the assignment text directly: it only
+requires "a CNN... at least 4 convolutional layers... nonlinear
+activations... condition on the timestep... output the same shape as the
+input" -- no U-Net, skip connections, or any other specific technique is
+specified or suggested. The U-Net rewrite below was an optional quality
+improvement the user chose to pursue, not an assignment requirement.
+
+- Replaced the flat `NoisePredictorCNN` with `UNetNoisePredictor`: two
+  downsampling stages with a bottleneck, two upsampling stages with skip
+  connections, 10 conv layers total, still satisfying every literal
+  requirement of the assignment's CNN spec.
+- Re-ran the exact same training/sampling pipeline (same config, same
+  seed, same 50 epochs) so the before/after comparison in the notebook's
+  discussion section is apples-to-apples.
+- Before finalizing, showed the user the real before/after numbers (loss,
+  training time, sampling time, and the actual generated image grids)
+  rather than assuming the U-Net would obviously be better, and waited for
+  explicit confirmation to finalize rather than pushing automatically.
+- Verified a visual observation (DDIM-50 and DDIM-20 outputs looking
+  nearly identical) was a genuine small difference and not a caching bug,
+  via a pixel-level diff, before writing it up as a finding.
