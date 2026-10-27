@@ -278,5 +278,50 @@ small 9.6GB budget.**
 
 ## Part E -- Analysis
 
-- GPU-hours for one full fine-tune:
-- Recommended configuration:
+### GPU-hours for one full fine-tune
+
+"One full fine-tune" = the same settings (5 epochs, 70/15/15 split) run on
+the *entire* Sentiment140 dataset (1,600,000 rows) instead of our
+5,000-row slice. Train split = 70% of 1,600,000 = 1,120,000 rows; 5 epochs
+= 5,600,000 total training samples processed.
+
+- **Baseline settings** (batch 16, fp32, no techniques): measured
+  training throughput was 17,500 samples / 40.30s = 434.2 samples/sec
+  (HW4.a's own baseline run). Time = 5,600,000 / 434.2 = 12,893s =
+  **3.58 GPU-hours**.
+- **Recommended config** (AMP, batch 512 -- see below): measured
+  throughput 1353.8 samples/sec. Time = 5,600,000 / 1353.8 = 4,137s =
+  **1.15 GPU-hours** -- about 3.1x faster than baseline for the same
+  number of epochs.
+
+### Recommended configuration
+
+**AMP at batch 512** (the largest clean batch AMP supports within this
+card's 32GB VRAM). Justification straight from the Part B tables: at the
+*same* batch size (256) AMP already strictly dominates plain fp32 (more
+memory headroom **and** higher throughput, Table "Part B -- technique
+ranking"), and at its own max batch (512) it trains 3.1x faster than the
+HW4 baseline with final accuracy within ~1 point (0.819 vs 0.827 -- noise
+given only 750 test examples). The best combination (AMP + 8-bit
+optimizer) saves a bit more memory but doesn't train any faster on this
+card, so for a single full fine-tune where wall-clock and accuracy matter
+most, plain AMP is the simpler, equally-fast choice; the 8-bit optimizer's
+extra memory margin would only matter if also pushing batch size higher
+than this card's 32GB already allows.
+
+## HW4.5 summary (best configuration found -- NOT an HW5 baseline)
+
+- **Configuration:** Automatic mixed precision (AMP), batch size 512,
+  bert-base-uncased, 5 epochs, SLICE=797500, SEED=42, RTX 5090.
+- **Peak memory:** 25.20 GB (vs. 20.10 GB for the fp32 baseline at its
+  own max batch of 256 -- more absolute memory, but for 2x the batch).
+- **Throughput:** 1353.8 samples/sec (vs. 782.6 samples/sec baseline,
+  +73%).
+- **Wall-clock (5 epochs, 5000-row slice):** 12.93s (vs. HW4.a baseline's
+  40.30s at batch 16).
+- **Full-dataset GPU-hours at this configuration:** 1.15 GPU-hours (vs.
+  3.58 GPU-hours at baseline settings).
+
+This is the HW4.5 summary for this lab's hardware/dataset only -- per
+task.md, HW5 uses a different model/task and no number here carries
+forward as an HW5 baseline.

@@ -86,7 +86,15 @@ DDP, serving re-benchmark, analysis). Full text: `task.md`.
   gotcha: vLLM's GPU work runs in a separate `EngineCore` subprocess, so
   `torch.cuda.max_memory_allocated()` in the main process reads 0 --
   measured via `nvidia-smi` delta instead.
-- **Not yet done:** HW4.5 Part E.
+- **HW4.5 Part E done.** GPU-hours for a full fine-tune (full 1.6M-row
+  Sentiment140, same settings): 3.58 GPU-hours at baseline settings, 1.15
+  GPU-hours with the recommended config (AMP, batch 512). Recommended
+  configuration = AMP at batch 512, justified directly from Part B's
+  tables. HW4.5 summary block written in METRICS.md, explicitly marked
+  not an HW5 baseline per task.md.
+- **All of HW4.a and HW4.5 done** (Part C skipped, optional, single GPU).
+  Remaining before tagging `hw4-5`: final AI_USE.md/README.md pass, verify
+  `git status` clean, tag and push.
 
 ## Plan for next session
 
