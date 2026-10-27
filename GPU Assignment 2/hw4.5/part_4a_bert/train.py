@@ -21,7 +21,9 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from common.gpu_info import get_gpu_identity
 from common.run_log import log
 
-SLICE = 0
+SLICE = 797500  # Sentiment140 is sorted by class (rows 0-799999 negative, 800000-1599999
+                # positive); this slice straddles that boundary so the 5000 consecutive
+                # rows contain both classes instead of being all-negative.
 NUM_ROWS = 5000
 SEED = 42
 BATCH_SIZE = 16
@@ -190,7 +192,7 @@ def main():
             all_labels.extend(labels_batch.cpu().tolist())
     all_texts = test_texts
 
-    cm = confusion_matrix(all_labels, all_preds)
+    cm = confusion_matrix(all_labels, all_preds, labels=[0, 1])
     pd.DataFrame(cm, index=["true_neg", "true_pos"], columns=["pred_neg", "pred_pos"]).to_csv(
         os.path.join(OUT_DIR, "test_confusion_matrix.csv")
     )

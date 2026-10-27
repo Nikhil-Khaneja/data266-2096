@@ -12,25 +12,45 @@ DDP, serving re-benchmark, analysis). Full text: `task.md`.
 
 ## Where things stand
 
-- **Scaffold built.** Folder layout, `common/` helpers, docs. Nothing has
-  been trained or benchmarked yet.
-- **Kaggle REST client verified end-to-end**: push, status-poll, and output
-  endpoints all confirmed working against the live API with a smoke-test
-  kernel (`khanejanikhil/hw45-smoke-test`), using a bearer token (no
-  local `kaggle` CLI/pip install needed).
-- **Local Python**: this machine's only working Python is the embeddable
-  zip distribution at `C:\Users\nikhil3.ADS-A51-836-10\pytools\python312\`
-  (stdlib only). It is the orchestration client only -- no GPU code runs on
-  it. All training/benchmarking happens inside Kaggle kernels.
-- **Not yet done:** HW4.a itself (tokenizer, fine-tune, eval, vLLM
-  inference), and all of HW4.5 Parts A-E.
+- **Pivoted away from Kaggle for compute.** Kaggle's REST client (push/
+  status/output) works fine, but real pushed runs (`hw4-5-part-4a-bert-
+  finetune`) got `enableGpu`/`enableInternet` accepted in the metadata yet
+  silently downgraded to CPU + no internet at actual execution time (phone
+  verification was confirmed already done on that account, so the exact
+  cause -- most likely weekly GPU quota -- was not fully pinned down).
+  Per instructor's own clarification that one GPU/any system is fine, and
+  on the user's instruction, this repo now runs everything **locally** on
+  this machine's RTX 5090.
+- **Local Python now works.** The embeddable zip distribution at
+  `C:\Users\nikhil3.ADS-A51-836-10\pytools\python312\python.exe` has pip
+  bootstrapped (`site` enabled in `python312._pth`, then `get-pip.py`) and
+  has torch 2.11.0+cu128 (correctly detects the RTX 5090, compute
+  capability 12.0/Blackwell), transformers, pandas, scikit-learn,
+  matplotlib installed. This is now the main interpreter for everything,
+  not just orchestration. `common/kaggle_api.py` is kept (unused for now,
+  may still be useful for Part C if a second local GPU isn't available).
+- **Sentiment140 downloaded locally** to `hw4.5/local_data/` (gitignored,
+  84MB zip -> 239MB csv) via the Kaggle datasets REST endpoint (same
+  bearer token, datasets download doesn't hit the GPU/internet-in-kernel
+  restriction since it's just a file download to this machine).
+- **HW4.a BERT fine-tune done** (`part_4a_bert/train.py`). Found and fixed
+  a real data bug first: Sentiment140's raw file is sorted by class (rows
+  0-799999 negative, 800000-1599999 positive), so SLICE=0 gave an
+  all-negative, single-class subset (trivial 100% val accuracy, broken
+  1x1 confusion matrix). Fixed by moving SLICE to 797500 (straddles the
+  class boundary) and hardening `confusion_matrix(..., labels=[0,1])`.
+  Real results are in `METRICS.md` and `results/part_4a_bert/`.
+- **Not yet done:** HW4.a's vLLM inference part (`part_4a_vllm`), and all
+  of HW4.5 Parts A-E. vLLM's Windows support is poor -- will need to check
+  whether it runs natively here or needs WSL when we get to that part.
 
 ## Plan for next session
 
-Follow the build order in the approved plan: part_4a_bert -> part_4a_vllm
--> part_a_batch_scaling -> part_b_memory_techniques -> part_c_multi_gpu ->
-part_d_serving -> part_e_analysis -> tag `hw4-5`. Each part: write script,
-commit, push to Kaggle, poll, pull results, commit results + docs.
+Follow the build order in the approved plan, now entirely local instead of
+via Kaggle: part_4a_vllm -> part_a_batch_scaling -> part_b_memory_techniques
+-> part_c_multi_gpu -> part_d_serving -> part_e_analysis -> tag `hw4-5`.
+Each part: write script, commit, run locally on the RTX 5090, commit
+results + docs.
 
 ## Instructor clarifications (received after scaffold was built)
 
@@ -50,13 +70,14 @@ commit, push to Kaggle, poll, pull results, commit results + docs.
 
 ## Known decisions (don't re-litigate these)
 
-- Dataset = `kazanova/sentiment140`, `SLICE = 0`, `SEED = 42` -- no
-  instructor value was given; documented as our own choice.
-- "Two cards" for Part A/D = Kaggle single-GPU run vs. one GPU within
-  Kaggle's "GPU T4 x2" machine (two genuinely different VRAM/arch configs
-  from this machine's RTX 5090 are not required by the assignment -- any
-  two cards with different VRAM satisfy the ratio comparison).
-- "Two-GPU pairing" for Part C = Kaggle's "GPU T4 x2" (homogeneous,
-  single-node, PCIe) -- used explicitly as the instructor-approved
-  alternative since there is no live instructor assigning a lab-slot
-  pairing here.
+- Dataset = `kazanova/sentiment140`, `SLICE = 797500`, `SEED = 42` -- no
+  instructor value was given; documented as our own choice, and fixed for
+  every part of HW4.a and HW4.5 per the instructor's clarification.
+- Single GPU (RTX 5090) is sufficient per the instructor's own
+  clarification ("one GPU is enough"). Part A's "both cards" comparison
+  will be addressed using whatever second GPU option is actually
+  available when we reach that part (TBD -- Kaggle is unreliable right
+  now, see above).
+- Part C (two GPUs at once) is optional per instructor clarification; will
+  attempt it if a usable second GPU is available, otherwise
+  "Part C skipped (optional)" in `METRICS.md`.

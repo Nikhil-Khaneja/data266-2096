@@ -1,0 +1,8 @@
+{
+  "uuid": "GPU-432bcb97-ebf3-3d3c-a0fe-a64503dca2c7",
+  "name": "NVIDIA GeForce RTX 5090",
+  "driver_version": "610.60",
+  "vram_total_mib": 32607.0,
+  "cuda_runtime_version": "12.8",
+  "torch_version": "2.11.0+cu128"
+}

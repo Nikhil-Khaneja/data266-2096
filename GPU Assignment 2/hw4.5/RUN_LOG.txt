@@ -1,1 +1,2 @@
 # append-only, one line per run, written by common/run_log.py: ISO timestamp | gpu_uuid | message
+2026-10-27T02:55:58.382602 | GPU-432bcb97-ebf3-3d3c-a0fe-a64503dca2c7 | part_4a_bert: fine-tune done, peak_mem_gb=2.477778434753418 wall_clock_s=40.30274295806885

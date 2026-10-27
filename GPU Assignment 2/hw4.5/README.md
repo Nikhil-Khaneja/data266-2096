@@ -5,23 +5,33 @@ fine-tune + vLLM inference) from scratch, then uses that exact fine-tune for
 HW4.5 (batch-size scaling, memory techniques, multi-GPU DDP, and serving, on
 real hardware).
 
-## Why everything runs on Kaggle
+## Where this runs
 
-This machine has a real NVIDIA driver (RTX 5090 visible via `nvidia-smi`),
-but no working local Python install -- the Microsoft Store Python stub is
-the only thing on PATH, and even a fresh `winget install Python` writes no
-files to disk in this environment. A local embeddable Python (no installer,
-just unzipped files) does work and is used purely as a thin REST client; no
-GPU code runs locally. All actual training/benchmarking runs on Kaggle,
-which is one of the assignment's own sanctioned GPU systems and gives free
-access to both a single GPU and a two-GPU ("GPU T4 x2") machine -- covering
-Part A/D's two-card comparison and Part C's two-GPU DDP requirement without
-needing a physical second card.
+Everything runs locally on this machine's RTX 5090. The system Python was
+broken (only the Microsoft Store stub on PATH, and even a fresh
+`winget install Python` silently wrote no files), but a local embeddable
+Python (no installer, just unzipped files) works fine; pip was bootstrapped
+onto it (`python312._pth` with `import site` uncommented, then
+`get-pip.py`), and it now has torch 2.11.0+cu128 (correctly detects the
+RTX 5090 / compute capability 12.0), transformers, pandas, scikit-learn,
+and matplotlib installed. This is the interpreter used for everything:
+`C:\Users\nikhil3.ADS-A51-836-10\pytools\python312\python.exe`.
 
-Dataset: `kazanova/sentiment140` (1.6M tweets, binary sentiment), attached
-directly to each Kaggle kernel as a dataset source -- no local download.
-No SLICE/SEED was instructor-assigned, so this repo uses `SLICE = 0` and
-`SEED = 42`, stated explicitly as our own choice in the report.
+Kaggle was tried first (one of the assignment's own sanctioned GPU
+systems), but pushed kernels got GPU/internet access silently downgraded
+to CPU-only at actual execution time despite the account being phone-
+verified -- so per the instructor's own clarification that one GPU is
+enough, this repo runs everything locally instead. `common/kaggle_api.py`
+is kept around in case it's useful later (e.g. Part C needing a second
+GPU), but is not on the critical path.
+
+Dataset: `kazanova/sentiment140` (1.6M tweets, binary sentiment),
+downloaded once to `local_data/` (gitignored) via Kaggle's datasets REST
+endpoint. No SLICE/SEED was instructor-assigned, so this repo uses
+`SLICE = 797500` and `SEED = 42` -- SLICE was deliberately chosen to
+straddle the file's negative/positive class boundary (see CONTEXT.md),
+not left at 0, and is fixed for every part of HW4.a and HW4.5 per the
+instructor's clarification that the data must not change between them.
 
 ## Layout
 
@@ -37,9 +47,8 @@ part_b_memory_techniques/  HW4.5 Part B: AMP, grad checkpointing,
 part_c_multi_gpu/          HW4.5 Part C: DDP on Kaggle's two T4s
 part_d_serving/            HW4.5 Part D: vLLM re-run + KV-cache scaling
 part_e_analysis/           HW4.5 Part E: GPU-hours, recommended config
-kaggle_kernels/            push-ready scripts, one per kernel run
-results/                   CSVs pulled back from Kaggle, GPU-UUID tagged
-figures/                   PNGs pulled back from Kaggle
+results/                   CSVs from each run, GPU-UUID tagged
+figures/                   PNGs from each run
 METRICS.md                 HW4.5 summary tables
 AI_USE.md                  AI-use disclosure
 RUN_LOG.txt                append-only, GPU-UUID-tagged run log
@@ -49,21 +58,13 @@ RUN_LOG.txt                append-only, GPU-UUID-tagged run log
 
 Each part follows the same shape:
 
-1. Write/update the script under `kaggle_kernels/<part>.py`.
-2. Push it with `common/kaggle_api.push_kernel(...)` (GPU single card or
-   `machine_shape="NvidiaTeslaT4"` which Kaggle maps to the two-T4 machine
-   for Part C).
-3. Poll with `common/kaggle_api.wait_for_completion(...)`.
-4. Pull results with `common/kaggle_api.get_output(...)` into `results/`
-   and `figures/`.
-5. Append to `RUN_LOG.txt`, update `METRICS.md`.
-
-Orchestration runs locally with the embeddable Python at
-`C:\Users\nikhil3.ADS-A51-836-10\pytools\python312\python.exe` (stdlib only,
-no pip packages needed for the client side).
+1. Write/update the script under `part_<name>/`.
+2. Run it directly: `C:\Users\nikhil3.ADS-A51-836-10\pytools\python312\python.exe part_<name>\<script>.py`.
+3. Check the output under `results/part_<name>/`, append to `RUN_LOG.txt`
+   (done automatically by `common/run_log.log(...)`), update `METRICS.md`.
 
 ## Credentials
 
-The Kaggle bearer token lives at
-`C:\Users\nikhil3.ADS-A51-836-10\.kaggle\kaggle_token.json`, outside this
-repo and gitignored -- never committed.
+The Kaggle bearer token (used only to download datasets, not for compute)
+lives at `C:\Users\nikhil3.ADS-A51-836-10\.kaggle\kaggle_token.json`,
+outside this repo and gitignored -- never committed.
