@@ -1,15 +1,13 @@
 """HW4.a -- BERT sentiment classifier fine-tuned on Twitter data
-(Sentiment140). Runs standalone on a Kaggle GPU kernel. Writes all results
-to /kaggle/working/ so they can be pulled back by common/kaggle_api.py.
+(Sentiment140). Runs locally on this machine's RTX 5090.
 
 Settings used here are also the HW4 baseline that HW4.5 (Part A onward)
 reuses unchanged: SLICE=0, SEED=42, batch_size=16, max_length=128, lr=2e-5,
 5 epochs.
 """
-import glob
 import json
 import os
-import subprocess
+import sys
 import time
 
 import pandas as pd
@@ -19,6 +17,10 @@ from sklearn.model_selection import train_test_split
 from torch.utils.data import DataLoader, Dataset
 from transformers import BertForSequenceClassification, BertTokenizer
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from common.gpu_info import get_gpu_identity
+from common.run_log import log
+
 SLICE = 0
 NUM_ROWS = 5000
 SEED = 42
@@ -26,36 +28,11 @@ BATCH_SIZE = 16
 MAX_LENGTH = 128
 LEARNING_RATE = 2e-5
 EPOCHS = 5
-OUT_DIR = "/kaggle/working"
-MODEL_DIR = "/kaggle/working/bert_sentiment_model"
 
-
-def find_sentiment140_csv():
-    candidates = glob.glob("/kaggle/input/**/*.csv", recursive=True)
-    for path in candidates:
-        if "sentiment" in path.lower() or "training" in path.lower():
-            return path
-    if candidates:
-        return candidates[0]
-    raise FileNotFoundError("no csv found under /kaggle/input")
-
-
-def write_gpu_info():
-    lines = []
-    if torch.cuda.is_available():
-        lines.append("cuda available: yes")
-        lines.append("device name: " + torch.cuda.get_device_name(0))
-    else:
-        lines.append("cuda available: no")
-    try:
-        out = subprocess.run(["nvidia-smi", "-L"], capture_output=True, text=True)
-        lines.append(out.stdout.strip())
-    except FileNotFoundError:
-        lines.append("nvidia-smi not found on PATH in this container")
-    text = "\n".join(lines)
-    with open(os.path.join(OUT_DIR, "gpu_info.txt"), "w") as f:
-        f.write(text)
-    print("GPU info:\n" + text)
+HW_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CSV_PATH = os.path.join(HW_DIR, "local_data", "training.1600000.processed.noemoticon.csv")
+OUT_DIR = os.path.join(HW_DIR, "results", "part_4a_bert")
+MODEL_DIR = os.path.join(HW_DIR, "models", "bert_sentiment_model")
 
 
 class SentimentDataset(Dataset):
@@ -117,13 +94,16 @@ def run_epoch(model, loader, optimizer, device, train):
 
 
 def main():
-    write_gpu_info()
+    os.makedirs(OUT_DIR, exist_ok=True)
+    gpu_identity = get_gpu_identity(0) if torch.cuda.is_available() else {"uuid": "cpu", "name": "cpu"}
+    print("GPU:", gpu_identity.get("name"))
+    with open(os.path.join(OUT_DIR, "gpu_info.json"), "w") as f:
+        json.dump(gpu_identity, f, indent=2)
+
     torch.manual_seed(SEED)
 
-    csv_path = find_sentiment140_csv()
-    print("using csv:", csv_path)
     columns = ["target", "id", "date", "flag", "user", "text"]
-    df = pd.read_csv(csv_path, encoding="latin-1", names=columns, header=None)
+    df = pd.read_csv(CSV_PATH, encoding="latin-1", names=columns, header=None)
 
     end_row = min(SLICE + NUM_ROWS, len(df))
     subset = df.iloc[SLICE:end_row].copy()
@@ -199,9 +179,8 @@ def main():
     model.eval()
     all_preds = []
     all_labels = []
-    all_texts = []
     with torch.no_grad():
-        for i, batch in enumerate(test_loader):
+        for batch in test_loader:
             input_ids = batch["input_ids"].to(device)
             attention_mask = batch["attention_mask"].to(device)
             labels_batch = batch["labels"].to(device)
@@ -272,6 +251,7 @@ def main():
             })
     pd.DataFrame(custom_rows).to_csv(os.path.join(OUT_DIR, "custom_inference.csv"), index=False)
 
+    log("part_4a_bert: fine-tune done, peak_mem_gb=" + str(peak_memory_gb) + " wall_clock_s=" + str(wall_clock_seconds), gpu_identity.get("uuid"))
     print("done")
 
 

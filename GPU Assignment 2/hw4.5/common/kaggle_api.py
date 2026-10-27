@@ -33,6 +33,10 @@ def _request(method, path, body=None):
 
 
 def push_kernel(username, slug, title, code_text, enable_gpu, machine_shape, dataset_sources):
+    # Note: on first creation Kaggle derives the real slug from `title`
+    # (lowercased, hyphenated), ignoring the slug text here if they differ.
+    # Pass the title-derived slug (from the first push's response "ref")
+    # on every later call for the same kernel, or pushes will 409.
     body = {
         "slug": username + "/" + slug,
         "newTitle": title,

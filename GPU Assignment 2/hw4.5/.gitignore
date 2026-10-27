@@ -7,3 +7,6 @@ kaggle_token.json
 checkpoints/
 *.bin
 *.safetensors
+local_data/
+models/
+pytools/
