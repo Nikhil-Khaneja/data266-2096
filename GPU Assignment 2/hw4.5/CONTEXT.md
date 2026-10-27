@@ -58,7 +58,22 @@ DDP, serving re-benchmark, analysis). Full text: `task.md`.
   (catches `RuntimeError` too, and treats peak_memory exceeding VRAM as
   hitting the wall) for future reruns, though the data already collected
   from the original run's log was used directly (no need to re-run).
-- **Not yet done:** HW4.5 Parts B, C (optional), D, E.
+- **HW4.5 Part B done** (`part_b_memory_techniques/`: `amp.py`,
+  `grad_checkpointing.py`, `grad_accumulation.py`, `eight_bit_optimizer.py`,
+  `best_combination.py`, shared helpers in `common_train.py`). Real
+  findings: AMP strictly dominates (more memory *and* more throughput at
+  the same batch size); gradient checkpointing verified genuinely active
+  but saves ~0 memory at this short sequence length (not a bug -- real
+  result); gradient accumulation trades wall-clock for a huge memory cut
+  (17GB saved) at the same effective batch/step count; 8-bit optimizer
+  gives a modest, precisely-explained saving (~0.64GB, matching the
+  expected fp32->int8 optimizer-state math for bert-base's 110M params).
+  Best combination = AMP + 8-bit optimizer (compounds cleanly, 7.39GB
+  saved at batch 256 with a throughput *gain*). Full ranking table in
+  METRICS.md.
+- **Part C marked skipped (optional)** in METRICS.md -- instructor made
+  it optional, and only one GPU is available here.
+- **Not yet done:** HW4.5 Parts D, E.
 
 ## Plan for next session
 

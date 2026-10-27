@@ -124,16 +124,60 @@ offline workload or overall serving cost.
 - Peak GPU memory: 2.48 GB (RTX 5090, batch size 16, max_length 128, 5 epochs)
 - Wall-clock training time: 40.3 seconds (5 epochs, 3500 training rows)
 
-## Table HW4.5.1 -- Memory techniques (one row set per card)
+## Table HW4.5.1 -- Memory techniques (RTX 5090, single card)
+
+Each technique was applied independently, at its own largest clean
+(within-32GB-VRAM) batch size, trained 5 full epochs and evaluated on the
+test set -- same methodology as HW4.a/Part A. "Baseline" accuracy is
+HW4.a's own run (batch 16, 5 epochs); baseline throughput/memory is Part
+A's batch-256 sweep row (its largest clean batch).
 
 | Technique | Max batch | Throughput (samp/s) | Peak memory (GB) | Eval accuracy |
 |---|---|---|---|---|
-| Baseline (HW4 settings) | | | | |
-| Mixed precision | | | | |
-| Gradient checkpointing | | | | |
-| Gradient accumulation | | | | |
-| 8-bit optimiser | | | | |
-| Best combination | | | | |
+| Baseline (HW4 settings) | 256 | 782.6 | 20.10 | 0.827 |
+| Mixed precision (AMP) | 512 | 1353.8 | 25.20 | 0.819 |
+| Gradient checkpointing | 256 | 678.8 | 20.06 | 0.824 |
+| Gradient accumulation (eff. batch) | 256 | n/a (31.8s/70 steps) | 2.89 | 0.823 |
+| 8-bit optimiser | 256 | 656.9 | 19.46 | 0.819 |
+| Best combination (AMP + 8-bit) | 512 | 1325.3 | 24.59 | 0.809 |
+
+Gradient accumulation used physical batch 16 with 16 accumulation steps
+(effective batch 256, 70 optimiser steps over 5 epochs -- exactly matching
+a real batch-256 run's step count), reaching that effective batch at
+batch-16 memory cost.
+
+## Part B -- technique ranking (same-batch-size comparison, batch 256)
+
+To isolate each technique's own effect from the batch-size change, this
+ranking compares all four at the **same batch size (256)** against Part
+A's real batch-256 baseline (782.6 samples/sec, 20.095GB):
+
+| Technique | Peak memory @ batch256 (GB) | Throughput @ batch256 (samp/s) | Memory saved (GB) | Throughput lost (samp/s) | Memory saved per unit throughput lost |
+|---|---|---|---|---|---|
+| AMP | 13.32 | 1755.5 | 6.77 | -972.9 (gained) | dominates -- no loss to divide by |
+| Gradient accumulation (eff. batch 256, phys. 16) | 2.89 | 549.5 | 17.21 | 233.1 | 0.074 GB per samp/s |
+| 8-bit optimiser | 19.46 | 737.9 | 0.64 | 44.7 | 0.014 GB per samp/s |
+| Gradient checkpointing | 20.06 | 787.9 | 0.03 | -5.3 (gained, noise) | ~0 -- no measurable effect |
+
+**Apply first: AMP.** It is a one-line change that strictly dominates --
+more memory headroom (6.77GB saved) *and* higher throughput (not lower),
+with accuracy within noise of baseline. **Would not bother with on a 32GB
+card: gradient checkpointing.** Verified it was genuinely active (checked
+`BertLayer.gradient_checkpointing` and the checkpoint wrapper routing
+directly in the installed transformers 5.21.0), but it saved essentially
+no memory here -- at seq_len=128 with bert-base, the activation memory
+checkpointing targets is small relative to weights/optimizer state and
+batch-proportional attention memory, so there's nothing worth trading
+compute for. It would matter far more on longer sequences or deeper
+models.
+
+Best combination (AMP + 8-bit optimiser) saves even more than AMP alone
+(7.39GB at batch 256) while still gaining throughput, since the two target
+different memory components (activations/compute vs. optimiser state) and
+compound cleanly. Gradient accumulation wasn't added to the combination
+because it's an alternative strategy for reaching a given effective batch
+on constrained hardware, not something that stacks with batch-size scaling
+the same way.
 
 ## Part A -- Batch scaling to the memory wall
 
@@ -165,13 +209,13 @@ Throughput stops improving (and in fact collapses) beyond **batch 256**
 was tested, whether this is "the same on both cards" cannot be answered
 here.
 
-## Part C -- Multi-GPU (optional per instructor clarification)
+## Part C -- Multi-GPU
 
-- Pairing used: Kaggle "GPU T4 x2" (homogeneous, single-node, PCIe), or
-  "Part C skipped (optional)" if not completed
-- Throughput vs single-GPU baseline:
-- Scaling efficiency:
-- Communication overhead per step:
+**Part C skipped (optional).** Per the instructor's clarification, Part C
+is optional given high lab GPU demand, and only one GPU (RTX 5090) was
+available for this assignment (Kaggle's free-tier GPU/internet access for
+compute kernels was unreliable for this account -- see CONTEXT.md -- so
+it could not be used as a stand-in second GPU for a real DDP run).
 
 ## Part E -- Analysis
 
