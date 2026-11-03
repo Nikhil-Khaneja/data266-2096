@@ -1,0 +1,12 @@
+torch>=2.2
+torchvision
+diffusers
+transformers
+accelerate
+safetensors
+huggingface_hub
+nbformat
+nbclient
+ipykernel
+matplotlib
+numpy
