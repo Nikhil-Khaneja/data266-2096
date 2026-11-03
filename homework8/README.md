@@ -23,6 +23,10 @@ Config: T=100, beta linear 0.0001 -> 0.02, batch size 128, 50 epochs, same
 as specified in the assignment. GPU used: this machine's RTX 5090 (see the
 notebook's first output cell for the device/GPU name it ran on).
 
+Personal parameters (Section 0.1): SID4=2096, SEED=2096, SLICE=96, HP_ID=2,
+CLS_A=6, CLS_B=9, declared in the notebook's first code cell. Only SEED is
+referenced by this assignment.
+
 ## Where this runs
 
 Same local setup as the other GPU-assignment work in this repo: the

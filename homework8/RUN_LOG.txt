@@ -1,0 +1,22 @@
+2026-11-02 -- HW8 run (SID4=2096, SEED=2096, SLICE=96 [not used by this assignment], HP_ID=2 [not used], CLS_A=6 [not used], CLS_B=9 [not used])
+GPU: NVIDIA GeForce RTX 5090
+device: cuda
+Config: T=100, beta linear 0.0001 -> 0.02, batch size 128, 50 epochs, lr 2e-4
+Dataset: full MNIST train split (60,000 images)
+
+Training:
+epoch 1 / 50 loss 0.24115579352894825
+epoch 2 / 50 loss 0.10434026619010388
+...
+epoch 48 / 50 loss 0.06563989524997628
+epoch 49 / 50 loss 0.06503764339792195
+epoch 50 / 50 loss 0.06552061964390374
+training_seconds: 550.6183557510376
+
+Sampling:
+DDPM 100 steps: 0.33444666862487793 seconds for 8 images
+DDIM 50 steps: 0.2507205009460449 seconds for 8 images
+DDIM 20 steps: 0.09940862655639648 seconds for 8 images
+
+No errors or stack traces during this run. Full per-epoch loss is in
+results_training_loss.csv.
