@@ -1,0 +1,20 @@
+2026-11-02 -- HW9 run (SID4=2096, SEED=2096, SLICE=96 [not used by this assignment], HP_ID=2 [not used], CLS_A=6 [not used], CLS_B=9 [not used])
+GPU: NVIDIA GeForce RTX 5090
+VAE: stabilityai/sd-vae-ft-mse (frozen), 256x256x3 input -> 32x32x4 latent, scale=0.18215
+U-Net: base channels 64, multipliers (1,2,4), self-attention at 16x16 and bottleneck
+Config: T=1000, beta linear 1e-4 -> 0.02, batch size 128, 50 epochs, lr 2e-5, label dropout p=0.1
+
+VAE reconstruction MSE (100 test images, normalized [-1,1] space): 0.00011777327745221555
+Model parameter count: 5587588
+
+Training (full 60,000-image FashionMNIST train split):
+epoch 48 / 50 loss 0.06109501670069024
+epoch 49 / 50 loss 0.05962216757190253
+epoch 50 / 50 loss 0.05970330718261346
+training_seconds: 885.9588680267334
+
+CFG sampling (64 images, guidance scale w=3, 1000 DDPM steps):
+sampling_seconds: 9.439543962478638
+
+No errors or stack traces during this run. Full per-epoch loss is in
+results_training_loss.csv.

@@ -7,7 +7,9 @@ Full assignment text is in `task.md`. Everything lives in a single notebook:
 
 - **Step 0** -- GPU/environment verification (torch/CUDA version, GPU name
   and VRAM) and a fixed seed (`SEED = 42`) set everywhere, same convention
-  used across this repo's other GPU assignments.
+  used across this repo's other GPU assignments. Personal parameters
+  (Section 0.1): SID4=2096, SEED=2096, SLICE=96, HP_ID=2, CLS_A=6, CLS_B=9.
+  Only SEED is referenced by this assignment.
 - **VAE compression** -- `stabilityai/sd-vae-ft-mse` (via `diffusers`),
   frozen, loaded once. FashionMNIST images are resized to 256x256, replicated
   to 3 channels, and normalized to `[-1, 1]` before encoding; the VAE's fixed
@@ -36,13 +38,13 @@ Full assignment text is in `task.md`. Everything lives in a single notebook:
   per step, combined via `eps = (1 + w) * eps_cond - w * eps_uncond` with
   `w = 3`. Generates a 64-image grid conditioned on FashionMNIST labels 0-9
   repeated, decoded back to pixel space through the VAE. Full 1000-step
-  sampling for all 64 images took 8.5 seconds on this machine's RTX 5090.
+  sampling for all 64 images took 9.4 seconds on this machine's RTX 5090.
 
 ## Results
 
 - Model: 5,587,588 parameters.
-- Training: 50 epochs, full 60,000-image train split, loss 0.0599 by epoch
-  50, 935.0 seconds (~15.6 min) wall clock.
+- Training: 50 epochs, full 60,000-image train split, loss 0.0597 by epoch
+  50, 886.0 seconds (~14.8 min) wall clock.
 - VAE reconstruction MSE: 0.000118.
 - Generated samples are clearly recognizable per conditioned class (trousers
   look like trousers, sneakers/sandals/boots are visually distinct, bags

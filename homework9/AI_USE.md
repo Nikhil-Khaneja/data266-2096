@@ -40,3 +40,20 @@ follows:
 All numbers in the notebook (VAE reconstruction MSE, training loss per
 epoch, sampling timing, generated images) come from an actual run on this
 machine's RTX 5090, not from AI estimation.
+
+## Retrofit: SID4-derived SEED
+
+The notebook originally used a placeholder `SEED = 42`. After finding the
+course's Section 0 standing requirements (personal parameters derived from
+SID4, the last four digits of the SJSU ID), the seed cell was patched to
+declare `SID4=2096, SEED=2096, SLICE=96, HP_ID=2, CLS_A=6, CLS_B=9` (noting
+that only `SEED` applies to this assignment), the stale cached latents
+(encoded under the old seed) were deleted, and the notebook was re-run end
+to end under the new seed -- including a full VAE re-encode of the dataset,
+50 epochs of training, and CFG sampling. `RUN_LOG.txt` and `METRICS.md` were
+also added, since neither existed before -- both were missing standing
+artifacts under Section 0.3. The retrofit reproduced the same qualitative
+result as the original run (VAE reconstruction MSE essentially identical,
+final loss within 0.0002, similarly strong class-recognizable CFG samples),
+with exact numbers differing only slightly as expected for a different
+seed.
