@@ -14,7 +14,9 @@ Full assignment text is in `task.md`. Everything lives in a single notebook:
   8x downsample factor turns that into a 32x32x4 latent, scaled by
   `s = 0.18215`. Reconstruction is verified by decoding scaled latents back
   and measuring MSE against the originals on a held-out slice of the test
-  set.
+  set -- **MSE = 0.000118** (normalized [-1,1] space), essentially lossless
+  despite the VAE being pretrained on natural photos, not clothing
+  silhouettes.
 - **Forward diffusion in latent space** -- `q(zt|z0)` with `T=1000`, linear
   beta schedule in `[1e-4, 0.02]`, visualized by decoding noisy latents at
   `t = 0, 200, 500, 800, 999` back to images.
@@ -33,7 +35,21 @@ Full assignment text is in `task.md`. Everything lives in a single notebook:
   steps, conditional and unconditional passes batched into one U-Net call
   per step, combined via `eps = (1 + w) * eps_cond - w * eps_uncond` with
   `w = 3`. Generates a 64-image grid conditioned on FashionMNIST labels 0-9
-  repeated, decoded back to pixel space through the VAE.
+  repeated, decoded back to pixel space through the VAE. Full 1000-step
+  sampling for all 64 images took 8.5 seconds on this machine's RTX 5090.
+
+## Results
+
+- Model: 5,587,588 parameters.
+- Training: 50 epochs, full 60,000-image train split, loss 0.0599 by epoch
+  50, 935.0 seconds (~15.6 min) wall clock.
+- VAE reconstruction MSE: 0.000118.
+- Generated samples are clearly recognizable per conditioned class (trousers
+  look like trousers, sneakers/sandals/boots are visually distinct, bags
+  show handles) -- a clear step up from HW8's pixel-space MNIST DDPM, mainly
+  attributable to denoising in a compact, VAE-compressed latent space and to
+  classifier-free guidance actively steering each sample toward its class.
+  Full discussion is in the notebook's final cell.
 
 ## Why 256x256 input / 32x32x4 latent
 
