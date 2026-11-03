@@ -5,14 +5,21 @@ baseline (per task.md, no HW4.5 number carries forward to HW5).
 
 ## Dataset and split
 
+- Personal parameters (Section 0.1): SID4=2096, SEED=2096, SLICE=796096,
+  HP_ID=2, CLS_A=6, CLS_B=9. Only SEED and SLICE apply to this assignment.
 - Dataset: `kazanova/sentiment140` (same dataset used for HW4.a and every
   part of HW4.5, per instructor clarification -- never re-sampled)
-- SLICE: 797500, rows 797500-802499 inclusive (5000 rows). Sentiment140's
-  raw file is sorted by class (rows 0-799999 are all negative, rows
-  800000-1599999 are all positive); SLICE=0 would give an all-negative,
-  single-class subset, so SLICE was chosen to straddle that boundary and
-  give a real two-class problem.
-- SEED: 42
+- SLICE: `796000 + (SID4 % 1000) = 796096`, rows 796096-801095 inclusive
+  (5000 rows). Sentiment140's raw file is sorted by class (rows 0-799999
+  are all negative, rows 800000-1599999 are all positive); the literal
+  `SID4 % 1000 = 96` falls deep inside the all-negative block and would
+  give a single-class subset, so SLICE is instead offset from SID4 within
+  the boundary-straddling zone -- still unique to SID4, but keeping both
+  classes present. This slice is class-imbalanced (3904 negative, 1096
+  positive rows) rather than the roughly 50/50 split a slice centered
+  exactly on the boundary would give; both classes are well represented
+  (165 positive test examples), so this does not make the task degenerate.
+- SEED: 2096 (= SID4)
 - Split: 70% train (3500) / 15% validation (750) / 15% test (750), same
   split/SEED reused for every part
 - GPU used: NVIDIA GeForce RTX 5090, 32GB VRAM, driver 610.60, CUDA 12.8,
@@ -22,65 +29,76 @@ baseline (per task.md, no HW4.5 number carries forward to HW5).
 
 | Epoch | Train loss | Val loss | Val accuracy |
 |---|---|---|---|
-| 1 | 0.4787 | 0.3900 | 0.828 |
-| 2 | 0.2639 | 0.3827 | 0.837 |
-| 3 | 0.1092 | 0.5809 | 0.841 |
-| 4 | 0.0486 | 0.6832 | 0.835 |
-| 5 | 0.0461 | 0.6391 | 0.827 |
+| 1 | 0.4130 | 0.3134 | 0.871 |
+| 2 | 0.2313 | 0.3367 | 0.861 |
+| 3 | 0.0960 | 0.4065 | 0.857 |
+| 4 | 0.0348 | 0.5728 | 0.865 |
+| 5 | 0.0406 | 0.5707 | 0.860 |
 
-Validation loss stopped improving after epoch 2 (0.3827, the lowest). The
-3 extra epochs trained past that point cost a 67% increase in val loss
-(0.383 -> 0.639, clear overfitting -- train loss kept falling to 0.046)
-while validation accuracy did not durably improve: it peaked at epoch 3
-(0.841) then fell back to 0.827 by epoch 5, below epoch 2's 0.837.
+Validation loss stopped improving after epoch 1 (0.3134, the lowest). The
+4 extra epochs trained past that point cost an 82% increase in val loss
+(0.313 -> 0.571, clear overfitting -- train loss kept falling to 0.041)
+while validation accuracy did not durably improve: it peaked at epoch 1
+(0.871) and never matched that again, settling at 0.860 by epoch 5.
 
 ## HW4.a -- test set confusion matrix (750 test examples)
 
 | | pred negative | pred positive |
 |---|---|---|
-| true negative | 314 | 61 |
-| true positive | 81 | 294 |
+| true negative | 553 | 32 |
+| true positive | 59 | 106 |
 
 ## HW4.a -- per-class precision/recall
 
 | Class | Precision | Recall | F1 | Support |
 |---|---|---|---|---|
-| negative | 0.795 | 0.837 | 0.816 | 375 |
-| positive | 0.828 | 0.784 | 0.805 | 375 |
+| negative | 0.904 | 0.945 | 0.924 | 585 |
+| positive | 0.768 | 0.642 | 0.700 | 165 |
 
-Worst class: **positive** (lower recall, 0.784 vs 0.837). Five misclassified
-positive examples (true=positive, predicted=negative) with a one-line
-diagnosis each:
+Worst class: **positive** (lower recall, 0.642 vs 0.945 -- the class-
+imbalanced SID4-derived slice, 585 negative vs 165 positive test examples,
+makes this gap larger than it was at the original, roughly-balanced slice).
+Five misclassified positive examples (true=positive, predicted=negative)
+with a one-line diagnosis each:
 
-1. "Well she's going into hospital this morning. (jumps up and down with
-   excitement)" -- model likely keyed on the negative-associated word
-   "hospital" and missed the explicit positive emotion word "excitement".
-2. "Back from school. NO MORE SCHOOL FOR TWO WEEKS" -- the negation phrase
-   "NO MORE" was likely read as negative despite expressing relief/joy
-   about a break.
-3. "I saw them live a few years ago, surprised at how calm they looked on
-   stage." -- low-intensity sentiment with no strong positive lexical
-   cues; genuinely hard to call positive from the words alone.
-4. "lol! you counted 15 times! Yeah, it was a drag today...wasn't sure if
-   my tweets were going out. seems to behave now though" -- mixed-sentiment
-   tweet; the explicit negative clause ("it was a drag today") likely
-   outweighed the positive resolution in the model's view.
-5. "I wish they are all ex red arrows and I have had the privilege of
-   flying with them" -- the counterfactual framing "I wish" was likely
-   read as wistful/negative despite the positive word "privilege".
+1. "Just saw Sunshine Cleaning. I love Amy Adams" -- short, mild
+   enthusiasm with no strongly positive lexical cue beyond "love" used in a
+   film-review context; plausibly confused with a neutral statement.
+2. "Friend just asked me to be his Best Man. Guess that means a trip to
+   Twin Falls, ID next year. What are the responsibilities of a Best Man?"
+   -- mostly informational/question-asking tone; the positive framing
+   ("asked me to be his Best Man") is implicit, not stated with an
+   emotion word.
+3. "@craigsutton that's a long-time, good for you!" -- short, informal,
+   and the positive phrase "good for you" is a common idiom the model may
+   not have seen often enough in this small 3500-row training set.
+4. "Packing, then airport off to Alaska. Please don't lose my luggage
+   AlaskaAir!!!" -- the negation/worry clause ("don't lose my luggage")
+   likely dominated the model's reading despite the overall excited travel
+   context.
+5. "@fuzeb they are so serious too while singing like.. whoa hehe lsd
+   maybe? j/k lolol" -- informal, ambiguous slang-heavy text with no clear
+   sentiment-bearing words; genuinely hard to call from the text alone.
 
 ## HW4.a -- save/reload + custom inference
 
 Model saved to and reloaded from `models/bert_sentiment_model/`. Reloaded
-model's predictions on 5 custom sentences (all correct):
+model's predictions on 5 custom sentences (4 of 5 match the intuitive
+label; see note below):
 
 | Text | Predicted | P(negative) | P(positive) |
 |---|---|---|---|
-| "I absolutely love this, best day ever!" | positive | 0.0007 | 0.9993 |
-| "This is the worst experience I have ever had." | negative | 0.9991 | 0.0009 |
-| "It was okay, nothing special about it." | positive | 0.0646 | 0.9354 |
-| "I am so frustrated and disappointed right now." | negative | 0.9994 | 0.0006 |
-| "What a wonderful surprise, thank you so much!" | positive | 0.0012 | 0.9988 |
+| "I absolutely love this, best day ever!" | positive | 0.0075 | 0.9925 |
+| "This is the worst experience I have ever had." | negative | 0.9988 | 0.0012 |
+| "It was okay, nothing special about it." | negative | 0.9907 | 0.0093 |
+| "I am so frustrated and disappointed right now." | negative | 0.9988 | 0.0012 |
+| "What a wonderful surprise, thank you so much!" | positive | 0.0028 | 0.9972 |
+
+"It was okay, nothing special about it." flipped from positive (original
+run) to negative here, both with high confidence. This sentence is
+genuinely neutral/ambiguous rather than clearly positive or negative, so
+either prediction is defensible -- a direct consequence of training on a
+different (SID4-derived) 5000-row slice, not a bug.
 
 ## Table HW4.1 -- Serving comparison (HW4.a)
 
@@ -122,7 +140,7 @@ offline workload or overall serving cost.
 ## HW4 baseline (carried into HW4.5 only)
 
 - Peak GPU memory: 2.48 GB (RTX 5090, batch size 16, max_length 128, 5 epochs)
-- Wall-clock training time: 40.3 seconds (5 epochs, 3500 training rows)
+- Wall-clock training time: 47.6 seconds (5 epochs, 3500 training rows)
 
 ## Table HW4.5.1 -- Memory techniques (RTX 5090, single card)
 
@@ -134,12 +152,12 @@ A's batch-256 sweep row (its largest clean batch).
 
 | Technique | Max batch | Throughput (samp/s) | Peak memory (GB) | Eval accuracy |
 |---|---|---|---|---|
-| Baseline (HW4 settings) | 256 | 782.6 | 20.10 | 0.827 |
-| Mixed precision (AMP) | 512 | 1353.8 | 25.20 | 0.819 |
-| Gradient checkpointing | 256 | 678.8 | 20.06 | 0.824 |
-| Gradient accumulation (eff. batch) | 256 | n/a (31.8s/70 steps) | 2.89 | 0.823 |
-| 8-bit optimiser | 256 | 656.9 | 19.46 | 0.819 |
-| Best combination (AMP + 8-bit) | 512 | 1325.3 | 24.59 | 0.809 |
+| Baseline (HW4 settings) | 256 | 754.1 | 20.09 | 0.860 |
+| Mixed precision (AMP) | 512 | 1322.3 | 25.20 | 0.868 |
+| Gradient checkpointing | 256 | 714.9 | 20.06 | 0.872 |
+| Gradient accumulation (eff. batch) | 256 | 457.7 (17920 samples/39.1s) | 2.89 | 0.867 |
+| 8-bit optimiser | 256 | 693.0 | 19.46 | 0.873 |
+| Best combination (AMP + 8-bit) | 512 | 1280.3 | 24.59 | 0.867 |
 
 Gradient accumulation used physical batch 16 with 16 accumulation steps
 (effective batch 256, 70 optimiser steps over 5 epochs -- exactly matching
@@ -150,9 +168,9 @@ batch-16 memory cost.
 this table's throughput comes from the full 5-epoch training run at each
 technique's own max batch (`*_result.json`), while the ranking table below
 uses the single-epoch max-batch sweep (`*_batch_sweep.csv`). The two differ
-for the same technique/batch -- e.g. AMP at batch 256 is 1755.5 samples/sec
-in the sweep but 1353.8 samples/sec in the 5-epoch run at its own max batch
-512; gradient checkpointing at batch 256 is 787.9 in the sweep vs. 678.8 in
+for the same technique/batch -- e.g. AMP at batch 256 is 1600.2 samples/sec
+in the sweep but 1322.3 samples/sec in the 5-epoch run at its own max batch
+512; gradient checkpointing at batch 256 is 717.7 in the sweep vs. 714.9 in
 the full run. Both numbers are real measurements, not an error: the sweep
 times one cold-started epoch per batch size, while the full-run number
 averages over 5 continuous epochs, which is slower per-sample due to
@@ -165,14 +183,14 @@ training, not a one-epoch burst.
 
 To isolate each technique's own effect from the batch-size change, this
 ranking compares all four at the **same batch size (256)** against Part
-A's real batch-256 baseline (782.6 samples/sec, 20.095GB):
+A's real batch-256 baseline (754.1 samples/sec, 20.095GB):
 
 | Technique | Peak memory @ batch256 (GB) | Throughput @ batch256 (samp/s) | Memory saved (GB) | Throughput lost (samp/s) | Memory saved per unit throughput lost |
 |---|---|---|---|---|---|
-| AMP | 13.32 | 1755.5 | 6.77 | -972.9 (gained) | dominates -- no loss to divide by |
-| Gradient accumulation (eff. batch 256, phys. 16) | 2.89 | 549.5 | 17.21 | 233.1 | 0.074 GB per samp/s |
-| 8-bit optimiser | 19.46 | 737.9 | 0.64 | 44.7 | 0.014 GB per samp/s |
-| Gradient checkpointing | 20.06 | 787.9 | 0.03 | -5.3 (gained, noise) | ~0 -- no measurable effect |
+| AMP | 13.32 | 1600.2 | 6.77 | -846.1 (gained) | dominates -- no loss to divide by |
+| Gradient accumulation (eff. batch 256, phys. 16) | 2.89 | 457.7 | 17.20 | 296.4 | 0.058 GB per samp/s |
+| 8-bit optimiser | 19.46 | 698.0 | 0.64 | 56.0 | 0.011 GB per samp/s |
+| Gradient checkpointing | 20.06 | 717.7 | 0.03 | -36.4 (gained, noise) | ~0 -- no measurable effect |
 
 **Apply first: AMP.** It is a one-line change that strictly dominates --
 more memory headroom (6.77GB saved) *and* higher throughput (not lower),
@@ -186,10 +204,14 @@ batch-proportional attention memory, so there's nothing worth trading
 compute for. It would matter far more on longer sequences or deeper
 models.
 
-Best combination (AMP + 8-bit optimiser) saves even more than AMP alone
-(7.39GB at batch 256) while still gaining throughput, since the two target
+Best combination (AMP + 8-bit optimiser), compared at its own max batch
+(512, same as AMP alone): peak memory 24.59GB vs. AMP's 25.20GB (0.61GB
+more saved), at throughput 1280.3 vs. AMP's 1322.3 samples/sec (a small
+cost, not a gain, at this batch size) -- the two techniques target
 different memory components (activations/compute vs. optimiser state) and
-compound cleanly. Gradient accumulation wasn't added to the combination
+compound without conflicting, though the combination's throughput edge
+over AMP alone seen in the original run did not reproduce here. Gradient
+accumulation wasn't added to the combination
 because it's an alternative strategy for reaching a given effective batch
 on constrained hardware, not something that stacks with batch-size scaling
 the same way.
@@ -203,21 +225,20 @@ ratio (there is no second card's numbers to form one from).
 
 | Batch size | Throughput (samples/sec) | Peak memory (GB) | Time/epoch (s) |
 |---|---|---|---|
-| 16 | 450.4 | 2.44 | 7.77 |
-| 32 | 566.8 | 3.65 | 6.17 |
-| 64 | 667.1 | 5.99 | 5.25 |
-| 128 | 715.6 | 10.71 | 4.89 |
-| 256 | 782.6 | 20.09 | 4.47 |
-| 512 | 5.8 | 38.76 | 601.89 |
+| 16 | 424.1 | 2.44 | 8.25 |
+| 32 | 548.9 | 3.65 | 6.38 |
+| 64 | 661.7 | 5.99 | 5.29 |
+| 128 | 698.9 | 10.71 | 5.01 |
+| 256 | 754.1 | 20.09 | 4.64 |
+| 512 | 25.7 | 38.76 | 136.32 |
 
 Largest batch that ran within native 32GB VRAM: **256**. Batch 512
 technically completed, but `peak_memory_gb` (38.76) exceeds the card's
 physical VRAM -- Windows' WDDM driver silently spilled into "shared GPU
 memory" (system RAM over PCIe) instead of raising a clean out-of-memory
-error, which collapsed throughput by ~135x (782.6 -> 5.8 samples/sec) and
-epoch time from 4.47s to 601.9s. Batch 1024 then hard-crashed the process
-(exit code 255, no Python traceback -- not a catchable
-`torch.cuda.OutOfMemoryError`) once even that fallback was exhausted.
+error, which collapsed throughput by ~29x (754.1 -> 25.7 samples/sec) and
+epoch time from 4.64s to 136.3s. The sweep script stops itself at that
+point rather than attempting a larger batch.
 
 Throughput stops improving (and in fact collapses) beyond **batch 256**
 -- see `figures/part_a_throughput_vs_batch_size.png`. Since only one card
@@ -301,12 +322,12 @@ the *entire* Sentiment140 dataset (1,600,000 rows) instead of our
 = 5,600,000 total training samples processed.
 
 - **Baseline settings** (batch 16, fp32, no techniques): measured
-  training throughput was 17,500 samples / 40.30s = 434.2 samples/sec
-  (HW4.a's own baseline run). Time = 5,600,000 / 434.2 = 12,893s =
-  **3.58 GPU-hours**.
+  training throughput was 17,500 samples / 47.65s = 367.3 samples/sec
+  (HW4.a's own baseline run). Time = 5,600,000 / 367.3 = 15,246s =
+  **4.24 GPU-hours**.
 - **Recommended config** (AMP, batch 512 -- see below): measured
-  throughput 1353.8 samples/sec. Time = 5,600,000 / 1353.8 = 4,137s =
-  **1.15 GPU-hours** -- about 3.1x faster than baseline for the same
+  throughput 1322.3 samples/sec. Time = 5,600,000 / 1322.3 = 4,235s =
+  **1.18 GPU-hours** -- about 3.6x faster than baseline for the same
   number of epochs.
 
 ### Recommended configuration
@@ -315,27 +336,29 @@ the *entire* Sentiment140 dataset (1,600,000 rows) instead of our
 card's 32GB VRAM). Justification straight from the Part B tables: at the
 *same* batch size (256) AMP already strictly dominates plain fp32 (more
 memory headroom **and** higher throughput, Table "Part B -- technique
-ranking"), and at its own max batch (512) it trains 3.1x faster than the
-HW4 baseline with final accuracy within ~1 point (0.819 vs 0.827 -- noise
-given only 750 test examples). The best combination (AMP + 8-bit
-optimizer) saves a bit more memory but doesn't train any faster on this
-card, so for a single full fine-tune where wall-clock and accuracy matter
-most, plain AMP is the simpler, equally-fast choice; the 8-bit optimizer's
-extra memory margin would only matter if also pushing batch size higher
-than this card's 32GB already allows.
+ranking"), and at its own max batch (512) it trains 3.6x faster than the
+HW4 baseline with final accuracy actually slightly higher (0.868 vs 0.860
+-- within noise given only 750 test examples). The best combination (AMP
++ 8-bit optimizer) saves a bit more memory but trains marginally slower on
+this run (1280.3 vs 1322.3 samples/sec), so for a single full fine-tune
+where wall-clock and accuracy matter most, plain AMP is the simpler,
+equally-fast choice; the 8-bit optimizer's extra memory margin would only
+matter if also pushing batch size higher than this card's 32GB already
+allows.
 
 ## HW4.5 summary (best configuration found -- NOT an HW5 baseline)
 
 - **Configuration:** Automatic mixed precision (AMP), batch size 512,
-  bert-base-uncased, 5 epochs, SLICE=797500, SEED=42, RTX 5090.
-- **Peak memory:** 25.20 GB (vs. 20.10 GB for the fp32 baseline at its
+  bert-base-uncased, 5 epochs, SLICE=796096, SEED=2096 (SID4=2096), RTX
+  5090.
+- **Peak memory:** 25.20 GB (vs. 20.09 GB for the fp32 baseline at its
   own max batch of 256 -- more absolute memory, but for 2x the batch).
-- **Throughput:** 1353.8 samples/sec (vs. 782.6 samples/sec baseline,
-  +73%).
-- **Wall-clock (5 epochs, 5000-row slice):** 12.93s (vs. HW4.a baseline's
-  40.30s at batch 16).
-- **Full-dataset GPU-hours at this configuration:** 1.15 GPU-hours (vs.
-  3.58 GPU-hours at baseline settings).
+- **Throughput:** 1322.3 samples/sec (vs. 754.1 samples/sec baseline,
+  +75%).
+- **Wall-clock (5 epochs, 5000-row slice):** 13.23s (vs. HW4.a baseline's
+  47.65s at batch 16).
+- **Full-dataset GPU-hours at this configuration:** 1.18 GPU-hours (vs.
+  4.24 GPU-hours at baseline settings).
 
 This is the HW4.5 summary for this lab's hardware/dataset only -- per
 task.md, HW5 uses a different model/task and no number here carries

@@ -1,6 +1,6 @@
 text,pred_label,prob_negative,prob_positive
-"I absolutely love this, best day ever!",1,0.0007063285447657108,0.9992936849594116
-This is the worst experience I have ever had.,0,0.9990593791007996,0.0009406355675309896
-"It was okay, nothing special about it.",1,0.06455854326486588,0.9354414939880371
-I am so frustrated and disappointed right now.,0,0.9994076490402222,0.0005923081771470606
-"What a wonderful surprise, thank you so much!",1,0.0011860778322443366,0.9988139867782593
+"I absolutely love this, best day ever!",1,0.007509650196880102,0.9924903512001038
+This is the worst experience I have ever had.,0,0.998764157295227,0.0012359216343611479
+"It was okay, nothing special about it.",0,0.9907363057136536,0.009263692423701286
+I am so frustrated and disappointed right now.,0,0.9988368153572083,0.0011632596142590046
+"What a wonderful surprise, thank you so much!",1,0.0027527851052582264,0.9972471594810486

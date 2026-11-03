@@ -1,11 +1,5 @@
 gpu_name: NVIDIA GeForce RTX 5090
+gpu_uuid: GPU-432bcb97-ebf3-3d3c-a0fe-a64503dca2c7
 vram_total_mib: 32607.0
-largest_batch_that_ran_within_native_vram: 256
-largest_batch_that_ran_at_all: 512 (only via Windows WDDM shared-GPU-memory
-  fallback -- peak_memory_gb reported as 38.76, which exceeds the card's
-  32GB, and epoch time collapsed from 4.47s at batch 256 to 601.9s at batch
-  512; this is a real hardware/driver memory-wall artifact, not a bug)
-first_hard_failure_batch: 1024 (process crashed with exit code 255, no
-  Python traceback / no catchable torch.cuda.OutOfMemoryError -- the
-  Windows driver failed once combined dedicated + shared GPU memory was
-  exhausted, rather than PyTorch raising a clean OOM exception)
+largest_batch_that_ran: 512
+first_oom_batch: None

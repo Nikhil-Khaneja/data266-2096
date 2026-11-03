@@ -16,9 +16,10 @@ from transformers import BertForSequenceClassification, BertTokenizer
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from common.gpu_info import get_gpu_identity
 
-SLICE = 797500
+SID4 = 2096
+SEED = SID4
+SLICE = 796000 + (SID4 % 1000)  # see part_4a_bert/train.py for why this offset, not SID4 % 1000 directly
 NUM_ROWS = 5000
-SEED = 42
 MAX_LENGTH = 128
 LEARNING_RATE = 2e-5
 BASELINE_BATCH_SIZE = 16

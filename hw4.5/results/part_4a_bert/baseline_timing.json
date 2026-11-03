@@ -1,12 +1,12 @@
 {
   "peak_memory_gb": 2.477778434753418,
-  "wall_clock_seconds": 40.30274295806885,
+  "wall_clock_seconds": 47.64957141876221,
   "batch_size": 16,
   "epochs": 5,
-  "slice": 797500,
-  "seed": 42,
+  "slice": 796096,
+  "seed": 2096,
   "row_range": [
-    797500,
-    802499
+    796096,
+    801095
   ]
 }

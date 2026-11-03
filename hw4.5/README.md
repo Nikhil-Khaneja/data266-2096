@@ -27,11 +27,15 @@ GPU), but is not on the critical path.
 
 Dataset: `kazanova/sentiment140` (1.6M tweets, binary sentiment),
 downloaded once to `local_data/` (gitignored) via Kaggle's datasets REST
-endpoint. No SLICE/SEED was instructor-assigned, so this repo uses
-`SLICE = 797500` and `SEED = 42` -- SLICE was deliberately chosen to
-straddle the file's negative/positive class boundary (see CONTEXT.md),
-not left at 0, and is fixed for every part of HW4.a and HW4.5 per the
-instructor's clarification that the data must not change between them.
+endpoint. Personal parameters (Section 0.1): SID4=2096, SEED=2096,
+SLICE=796096, HP_ID=2, CLS_A=6, CLS_B=9 -- only SEED and SLICE apply here.
+SLICE is `796000 + (SID4 % 1000)`, not the literal `SID4 % 1000`: the
+literal value falls deep inside Sentiment140's all-negative block (rows
+0-799999 negative, 800000-1599999 positive), so SLICE is instead offset
+from SID4 within the boundary-straddling zone to keep both classes present
+(see CONTEXT.md and METRICS.md for the full reasoning). SLICE/SEED are
+fixed for every part of HW4.a and HW4.5 per the instructor's clarification
+that the data must not change between them.
 
 ## Layout
 

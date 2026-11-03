@@ -1,8 +1,8 @@
 {
   "technique": "best_combination_amp_plus_8bit",
   "max_batch_size": 512,
-  "throughput_samples_per_sec": 1325.2532238223953,
+  "throughput_samples_per_sec": 1280.279190347295,
   "peak_memory_gb": 24.589348316192627,
-  "final_eval_accuracy": 0.8093333333333333,
-  "wall_clock_seconds": 13.205023527145386
+  "final_eval_accuracy": 0.8666666666666667,
+  "wall_clock_seconds": 13.668893575668335
 }

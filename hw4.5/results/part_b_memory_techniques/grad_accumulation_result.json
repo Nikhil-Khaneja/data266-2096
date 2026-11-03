@@ -5,6 +5,6 @@
   "effective_batch_size": 256,
   "optimizer_steps": 70,
   "peak_memory_gb": 2.8900957107543945,
-  "final_eval_accuracy": 0.8226666666666667,
-  "wall_clock_seconds": 31.845149040222168
+  "final_eval_accuracy": 0.8666666666666667,
+  "wall_clock_seconds": 39.14895963668823
 }

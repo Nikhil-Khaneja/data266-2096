@@ -1,8 +1,8 @@
 {
   "technique": "eight_bit_optimizer",
   "max_batch_size": 256,
-  "throughput_samples_per_sec": 656.886810224089,
+  "throughput_samples_per_sec": 693.0158712594372,
   "peak_memory_gb": 19.45639944076538,
-  "final_eval_accuracy": 0.8186666666666667,
-  "wall_clock_seconds": 26.640815019607544
+  "final_eval_accuracy": 0.8733333333333333,
+  "wall_clock_seconds": 25.251946926116943
 }

@@ -1,8 +1,8 @@
 {
   "technique": "amp",
   "max_batch_size": 512,
-  "throughput_samples_per_sec": 1353.752978819926,
+  "throughput_samples_per_sec": 1322.2623586946352,
   "peak_memory_gb": 25.20054292678833,
-  "final_eval_accuracy": 0.8186666666666667,
-  "wall_clock_seconds": 12.92702603340149
+  "final_eval_accuracy": 0.868,
+  "wall_clock_seconds": 13.23489236831665
 }

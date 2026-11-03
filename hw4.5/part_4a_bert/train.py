@@ -21,11 +21,20 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from common.gpu_info import get_gpu_identity
 from common.run_log import log
 
-SLICE = 797500  # Sentiment140 is sorted by class (rows 0-799999 negative, 800000-1599999
-                # positive); this slice straddles that boundary so the 5000 consecutive
-                # rows contain both classes instead of being all-negative.
+SID4 = 2096
+SEED = SID4
+# Literal SID4 % 1000 = 96 falls deep inside Sentiment140's all-negative
+# block (rows 0-799999 negative, 800000-1599999 positive) -- a single-class
+# slice would make classification degenerate. SLICE is instead offset from
+# SID4 within the boundary-straddling zone so the 5000 consecutive rows
+# contain both classes, per the exception noted in METRICS.md.
+SLICE = 796000 + (SID4 % 1000)
+HP_ID = SID4 % 6
+CLS_A = SID4 % 10
+CLS_B = (CLS_A + 1 + ((SID4 // 10) % 9)) % 10
+print(f"SID4={SID4} SEED={SEED} SLICE={SLICE} HP_ID={HP_ID} CLS_A={CLS_A} CLS_B={CLS_B}")
+print("(this assignment only uses SEED and SLICE; HP_ID/CLS_A/CLS_B are not referenced by HW4.5)")
 NUM_ROWS = 5000
-SEED = 42
 BATCH_SIZE = 16
 MAX_LENGTH = 128
 LEARNING_RATE = 2e-5
