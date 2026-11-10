@@ -1,0 +1,14 @@
+{
+ "chunks": {
+  "fixed": 3776,
+  "sentence": 3124
+ },
+ "index_seconds": {
+  "fixed": 41.589089155197144,
+  "sentence": 39.07468008995056
+ },
+ "latency_ms": {
+  "vector": 8.617838223775228,
+  "rerank": 122.10619449615479
+ }
+}
