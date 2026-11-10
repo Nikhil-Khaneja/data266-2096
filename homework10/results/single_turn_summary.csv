@@ -1,0 +1,9 @@
+K,chunking,rerank,Precision@K,Recall@K,MRR
+5,fixed,False,0.7,0.44,1.0
+5,fixed,True,0.733,0.463,0.875
+5,sentence,False,0.6,0.443,0.917
+5,sentence,True,0.633,0.46,0.875
+10,fixed,False,0.6,0.762,1.0
+10,fixed,True,0.567,0.726,0.875
+10,sentence,False,0.5,0.714,0.917
+10,sentence,True,0.567,0.838,0.875

@@ -1,0 +1,17 @@
+K,chunking,rerank,memory,Precision@K,Recall@K,MRR
+5,fixed,False,False,0.2,0.153,0.333
+5,fixed,False,True,0.867,0.697,1.0
+5,fixed,True,False,0.267,0.208,0.667
+5,fixed,True,True,0.867,0.697,1.0
+5,sentence,False,False,0.2,0.167,0.5
+5,sentence,False,True,0.867,0.889,0.833
+5,sentence,True,False,0.2,0.167,0.667
+5,sentence,True,True,0.733,0.722,1.0
+10,fixed,False,False,0.1,0.153,0.333
+10,fixed,False,True,0.567,0.903,1.0
+10,fixed,True,False,0.133,0.208,0.667
+10,fixed,True,True,0.6,0.944,1.0
+10,sentence,False,False,0.1,0.167,0.5
+10,sentence,False,True,0.467,0.944,0.833
+10,sentence,True,False,0.1,0.167,0.667
+10,sentence,True,True,0.5,1.0,1.0
