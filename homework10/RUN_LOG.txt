@@ -1,0 +1,40 @@
+2026-11-09 -- HW10 run (SID4=2096, SEED=2096, SLICE=96 [not used: assignment fixes train[:100]], HP_ID=2 [not used], CLS_A=6 [not used], CLS_B=9 [not used])
+Hardware: Apple M5, 16 GB, PyTorch 2.15.0 MPS backend, macOS 26.6 arm64
+Python 3.11.16 (uv venv), datasets 5.2.0, chromadb 1.5.9, sentence-transformers 6.2.0, transformers 5.22.2
+
+Data: ccdv/arxiv-summarization, config=document, split=train, first 100 records (streamed, cached to local_data/first100.json)
+Words: 651,653 raw -> 598,670 after removing @xmath/@xcite/[fig] placeholders
+
+Chunking:
+  fixed    (200 words, overlap 50): 4008 chunks, 232 bibliography dropped -> 3776
+  sentence (<=200 words, whole sentences): 3321 chunks, 197 bibliography dropped -> 3124
+Embedder: BAAI/bge-small-en-v1.5 (384-d) | Vector DB: ChromaDB PersistentClient, cosine
+embed+index seconds: fixed 41.6, sentence 39.1
+Reranker: cross-encoder/ms-marco-MiniLM-L-6-v2 over top-25 candidates
+Latency per query: vector 8.6 ms, rerank 122.1 ms
+
+Single-turn (6 queries), K=5           P@5    R@5    MRR
+  fixed    no rerank                    0.700  0.440  1.000
+  fixed    rerank                       0.733  0.463  0.875
+  sentence no rerank                    0.600  0.443  0.917
+  sentence rerank                       0.633  0.460  0.875
+
+Follow-up turns (3 conversations), K=5 P@5    R@5    MRR
+  fixed    no rr  no mem                0.200  0.153  0.333
+  fixed    no rr  mem                   0.867  0.697  1.000
+  fixed    rr     no mem                0.267  0.208  0.667
+  fixed    rr     mem                   0.867  0.697  1.000
+  sentence no rr  no mem                0.200  0.167  0.500
+  sentence no rr  mem                   0.867  0.889  0.833
+  sentence rr     no mem                0.200  0.167  0.667
+  sentence rr     mem                   0.733  0.722  1.000
+
+Development history (earlier runs of the same notebook, same day):
+  run 1: no bibliography filter. Reference-list chunks showed up in top-5 for content queries.
+  run 2: bibliography filter added. Original Q5 (doc 6, SiC SHG) fell to 0 relevant chunks in the
+         sentence index because doc 6's article text is almost all bibliography; Q5 was replaced
+         by the doc-99 turbo-decoder query.
+  run 3 (recorded): manual overrides finalized. Metrics identical across the final two executions;
+         only the timing numbers vary (earlier execution: 6 ms / 93 ms latency).
+
+Notebook executed end to end with nbclient, no errors. Full per-query CSVs in results/.
