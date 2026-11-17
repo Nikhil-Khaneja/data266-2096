@@ -1,0 +1,44 @@
+2026-11-15 -- HW11 run (SID4=2096, SEED=2096, SLICE=96 [not used], HP_ID=2 [not used], CLS_A=6 frog, CLS_B=9 truck)
+Hardware: NVIDIA GeForce RTX 4090 (24 GB, driver 610.60), Windows 11 Pro 10.0.22631, device=cuda
+Python 3.12.10 (venv at homework11/.venv), torch 2.11.0+cu128, torchvision 0.26.0+cu128, CUDA 12.8, transformers 5.23.0
+Command (run inside homework11/): notebook executed end to end with nbclient (same as
+  .venv\Scripts\python -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 HW11_CLIP.ipynb)
+Recorded run: start 2026-11-15 02:13:16, end 02:13:32 (16.4 s in-notebook, 25.3 s nbclient wall time incl. kernel start)
+
+Model: openai/clip-vit-base-patch32 (Hugging Face), frozen, fp32, eval mode, 512-d embeddings
+Data: CIFAR-10 test split via torchvision (10,000 images, 1,000 per class)
+
+Part 1 -- 1,000 images (100 per class, np.random.default_rng(2096)), cosine on L2-normalized embeddings
+  sanity: all norms 1.0000; max |100*cos - CLIP logits_per_image| = 1.14e-05
+  caption 'a photo of a frog.'  target 0.2476 others 0.1867  AUC 0.9728  P@10 1.00  P@100 0.79  first non-frog rank 34
+                                top-100 = frog 79, bird 12, deer 6, cat 3
+  caption 'a photo of a truck.' target 0.2549 others 0.1986  AUC 0.9787  P@10 1.00  P@100 0.87  first non-truck rank 23
+                                top-100 = truck 87, automobile 12, airplane 1
+  encode time 0.9 s
+
+Part 2 -- zero-shot, all 10,000 test images
+  single prompt 'a photo of a {class}.'   top-1 0.8833  top-5 0.9924  (1,167 errors)
+  18-template ensemble                    top-1 0.8982  top-5 0.9963  (1,018 errors)
+  per-class (single / ensemble):
+    airplane 0.890/0.915  automobile 0.933/0.943  bird 0.898/0.891  cat 0.857/0.852  deer 0.769/0.824
+    dog 0.891/0.874  frog 0.715/0.816  horse 0.971/0.975  ship 0.959/0.954  truck 0.950/0.938
+  top confusions (single): deer->horse 137, frog->bird 104, frog->cat 85, cat->dog 83, dog->cat 63, automobile->truck 61
+  encode time 7.7 s
+
+Development history (same day, same notebook):
+  smoke test: in transformers 5.x, get_image_features/get_text_features return a ModelOutput rather than a tensor;
+              the projected embedding is .pooler_output. The notebook handles both forms and checks the result
+              against the full forward pass.
+  run 1: complete, no errors. Figure fix only: grid titles overlapped the row above. Added a grid of the
+         highest-scoring non-frog images.
+  run 2: same numbers as run 1. Findings written from these outputs.
+  run 3: rebuilt with the findings markdown. All metrics identical to runs 1-2 (deterministic).
+  run 4: code cleanup (unneeded casts removed, clearer names, one save_fig helper, numpy->JSON conversion in
+         one place). It failed when writing results.json: the float32 scores are not JSON-serializable.
+  run 5: fixed with json.dump(default=...). results.json (excluding timings) and every results/*.csv
+         are byte-identical to run 3.
+  run 6 (recorded): one findings sentence about encode time reworded. Results again identical to run 3; only the
+         timings vary between runs (Part 1 encode 0.9-1.8 s, Part 2 encode 7.7-10.2 s).
+
+Notebook executed end to end, no errors. Per-image scores, per-class stats, confusion matrices and results.json are in results/.
+nbclient stderr (Windows only, harmless): zmq Proactor event-loop RuntimeWarning, ipykernel "running over TCP without encryption" warning.
