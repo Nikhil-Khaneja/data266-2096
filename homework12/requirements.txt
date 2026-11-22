@@ -1,0 +1,10 @@
+# Colab (Tesla T4) run, Python 3.13.16 -- versions as reported by the recorded run
+torch==2.15.0+cu132
+transformers==5.24.0
+datasets==5.2.0
+gptqmodel==7.12.2
+scikit-learn
+pandas
+matplotlib
+py7zr
+nbformat

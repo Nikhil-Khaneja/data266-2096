@@ -1,0 +1,33 @@
+2026-11-22 -- HW12 run (SID4=2096, SEED=2096, SLICE=96 [not used], HP_ID=2 [not used], CLS_A=6 [not used], CLS_B=9 [not used])
+Hardware: Google Colab, Tesla T4 (15.6 GB, sm_75), Linux x86_64, Python 3.13.16
+Software: torch 2.15.0+cu132, transformers 5.24.0, datasets 5.2.0, gptqmodel 7.12.2
+Setup notes: `pip install gptqmodel` upgrades torch to CUDA 13.2, which no longer matches the preinstalled torchaudio/torchvision (CUDA 13.0)
+  and breaks `import transformers`; fixed by uninstalling torchaudio/torchvision and restarting the runtime.
+  GPTQModel on the 2-vCPU Colab VM needs RuntimeConfig(cpu_workers=2) (default 1 < its model-loader pool size 2).
+  datasets 5.x: split["text"] returns a lazy column; wrapped in list() before tokenizing.
+
+== Part 1: GPTQ ==
+Base: facebook/opt-125m @ 27dcfa74d334bc871f3234de431e71c6eeba5dd6 (fp16)
+Data: Salesforce/wikitext wikitext-2-raw-v1; calibration = 128 random 512-token windows from train; eval = test, 140 x 2048-token blocks (287,645 tokens)
+Quantize: bits=4, group_size=128, GPTQModel 7.12.2; 12 layers / 72 modules, 105 s wall, peak VRAM 0.50 GiB; kernel ExllamaV2Linear (auto)
+Quantized checkpoint: 119.3 MiB reported by GPTQModel (model.safetensors + config)
+
+model            ppl     gen_p50  gen_p95  fwd_p50  fwd_p95  tok/s   peak_mem   disk
+base fp16        27.656  582.4    776.5    10.19    13.19    109.9   1412 MB    250.5 MB
+GPTQ int4 g128   30.976  985.7    1369.8   19.20    24.21    64.9    1155 MB    125.1 MB
+(latency in ms; gen = 128-token prompt + 64 new tokens, batch 1, greedy, 5 warm-up + 50 timed; fwd = 512-token forward)
+
+== Part 2: distillation ==
+Teacher: instructor teacher_model/ (BERT-base, 109.485M params, 437.96 MB), loaded from Drive teacher_model.7z
+Data: fancyzhx/ag_news, 120,000 train / 7,600 test; max_len 128 (mean 52.8 tokens); tokenized in 39.7 s
+Teacher logits for all 120,000 train samples: shape (120000, 4); agreement with train labels 98.95%
+Teacher test: acc 0.9443, macro-F1 0.9444, 22.18 s / test set, batch-1 p50 9.01 ms p95 10.83 ms
+Training: AdamW lr 5e-5, wd 0.01, warm-up 6% + linear decay, batch 64, 2 epochs (3750 steps), alpha 0.5, fp16 autocast + GradScaler
+  (fp32 attempt: ~1.7 steps/s -> interrupted after step 100 of run 1 and restarted with AMP at ~6 steps/s)
+
+run               test acc ep1  test acc ep2  train min
+student_CE_only   0.9409        0.9467        10.90
+distill_T1        0.9383        0.9459        10.89
+distill_T4        0.9424        0.9462        10.90
+
+Agreement with teacher on test: CE-only 96.91%, T=1 97.18%, T=4 97.16%
