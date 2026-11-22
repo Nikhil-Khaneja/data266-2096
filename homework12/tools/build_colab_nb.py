@@ -118,9 +118,11 @@ print(f"base fp16 Wikitext2 test perplexity: {ppl_base:.3f}")
 S(3)
 md("### 1.2 GPTQ quantization (calibrated on Wikitext2 train)")
 code("""
-from gptqmodel import GPTQModel, QuantizeConfig, CalibrationConfig
+from gptqmodel import GPTQModel, QuantizeConfig, CalibrationConfig, RuntimeConfig
+# Colab has 2 vCPUs: GPTQModel's default cpu_workers (= cpus // 2 = 1) is below its model-loader pool size (2), so set it explicitly
+RUNTIME = RuntimeConfig(cpu_workers=2)
 t0 = time.time()
-qm = GPTQModel.load(MODEL_ID, QuantizeConfig(bits=BITS, group_size=GROUP))
+qm = GPTQModel.load(MODEL_ID, QuantizeConfig(bits=BITS, group_size=GROUP), runtime=RUNTIME)
 qm.quantize(CalibrationConfig(dataset=calib, batch_size=4))
 quant_seconds = time.time() - t0
 qm.save(Q_DIR); tok1.save_pretrained(Q_DIR)
@@ -128,7 +130,7 @@ print(f"quantization wall time: {quant_seconds:.0f}s | saved to {Q_DIR}"); print
 del qm; gc.collect(); torch.cuda.empty_cache()
 """)
 code("""
-qmodel = GPTQModel.load(Q_DIR, device=DEVICE)
+qmodel = GPTQModel.load(Q_DIR, device=DEVICE, runtime=RUNTIME)
 print("loaded quantized model;", type(qmodel.model).__name__)
 ppl_q = perplexity(lambda x: qmodel.model(x).logits)
 print(f"GPTQ-{BITS}bit Wikitext2 test perplexity: {ppl_q:.3f}  (base {ppl_base:.3f}, delta {ppl_q-ppl_base:+.3f})")
