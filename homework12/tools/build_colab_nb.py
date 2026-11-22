@@ -198,7 +198,38 @@ for a_, col, t in zip(ax, ["perplexity", "gen_p50_ms", "peak_gpu_mem_mb", "disk_
 plt.tight_layout(); plt.savefig(os.path.join(FIG, "part1_gptq.png"), dpi=130); plt.show()
 del qmodel; gc.collect(); torch.cuda.empty_cache()
 """)
-md("## Part 1 findings\n\n*(written after the recorded run)*")
+md("""
+## Part 1 findings
+
+Recorded run: Colab **Tesla T4**, `facebook/opt-125m` @ `27dcfa74d334bc871f3234de431e71c6eeba5dd6`, GPTQ 4-bit / group 128 /
+128 Wikitext2-train calibration sequences, GPTQModel 7.12.2 (auto-selected ExLlamaV2 kernel). Perplexity is over the 140
+non-overlapping 2048-token blocks of Wikitext2 test.
+
+| | base fp16 | GPTQ int4 g128 | change |
+|---|---|---|---|
+| Wikitext2 perplexity | 27.656 | 30.976 | +3.32 (+12.0 %) |
+| generate p50 / p95 latency (64 new tokens) | 582 / 777 ms | 986 / 1370 ms | **1.69x / 1.76x slower** |
+| forward p50 / p95 (512 tokens) | 10.2 / 13.2 ms | 19.2 / 24.2 ms | 1.88x slower |
+| throughput | 109.9 tok/s | 64.9 tok/s | 0.59x |
+| peak GPU memory | 1412 MB | 1155 MB | -18 % |
+| on-disk size | 250.5 MB | 125.1 MB | -50.1 % |
+
+* **Accuracy:** 4-bit GPTQ costs +3.3 perplexity (12 % relative). That is the expected cost for a 125M-parameter model, which
+  has little redundancy to spare; the base fp16 number (27.66) matches the published OPT-125M Wikitext2 figure, so the
+  evaluation harness is sound.
+* **Size:** the checkpoint halves rather than shrinking 4x, because the token embedding (50,272 x 768 = 38.6M params, 77 MB in
+  fp16), position embeddings and LayerNorms stay in fp16; only the 72 linear layers are packed to int4.
+* **Memory:** peak memory falls only 18 %. For a model this small the weights are 250 MB against a 1.4 GB peak that is dominated
+  by the 2048-token fp32 logits (2048 x 50,272 x 4 B = 412 MB), activations and the KV cache, none of which GPTQ shrinks.
+* **Speed - GPTQ was slower here, not faster.** The most likely reason (not separately profiled here): at 125M parameters a fp16 decode step is launch/overhead-bound, not
+  memory-bandwidth-bound, so there is no bandwidth to save, while the int4 path adds dequantization work and extra kernels per
+  linear layer. The T4 (Turing, sm_75) also lacks the Marlin kernels that give GPTQ its large speedups on Ampere+ GPUs. GPTQ's
+  latency benefit should be expected for multi-billion-parameter models, where weight loading dominates; this experiment
+  shows the accuracy and size trade-off but not that speedup.
+* **Caveats:** one GPU, one model, one seed (2096); latency is batch-1 wall time on a shared Colab VM, so absolute numbers
+  will vary by a few percent between runs. The base and quantized runs share model revision, hardware, prompts and
+  perplexity code.
+""")
 
 S(5)
 md("""

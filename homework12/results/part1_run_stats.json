@@ -1,0 +1,11 @@
+{
+  "model_id": "facebook/opt-125m",
+  "revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6",
+  "bits": 4, "group_size": 128, "n_calib": 128, "calib_len": 512, "ppl_len": 2048,
+  "ppl_test_tokens": 287645, "ppl_blocks": 140,
+  "quantize_seconds": 105, "quantize_peak_vram_gib": 0.50,
+  "kernel": "ExllamaV2Linear (auto-selected, all 72 quantized modules)",
+  "device": "cuda", "gpu": "Tesla T4 (15.6 GB, sm_75)",
+  "gptqmodel": "7.12.2", "torch": "2.15.0+cu132", "transformers": "5.24.0",
+  "source": "values read from the executed Colab notebook output (hw12_gptq_distillation_colab.ipynb)"
+}

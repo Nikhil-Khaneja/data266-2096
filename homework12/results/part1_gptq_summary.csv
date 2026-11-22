@@ -1,0 +1,3 @@
+model,perplexity,gen_p50_ms,gen_p95_ms,fwd_p50_ms,fwd_p95_ms,tok_per_s,peak_gpu_mem_mb,disk_mb,size_ratio,speedup_gen_p50
+base fp16,27.656,582.378,776.525,10.192,13.193,109.894,1412.410,250.501,1.000,1.000
+GPTQ int4 g128,30.976,985.732,1369.787,19.195,24.212,64.926,1155.004,125.114,0.499,0.591
