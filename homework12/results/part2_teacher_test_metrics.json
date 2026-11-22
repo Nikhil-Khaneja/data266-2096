@@ -1,0 +1,15 @@
+{
+  "model": "teacher (BERT-base, instructor teacher_model/)",
+  "device": "Colab Tesla T4, fp32",
+  "ag_news_train": 120000, "ag_news_test": 7600, "max_len": 128, "mean_train_tokens": 52.8,
+  "teacher_logits_shape": [120000, 4],
+  "teacher_train_agreement_with_labels": 0.9895,
+  "test_accuracy": 0.9443421052631579,
+  "test_macro_f1": 0.944391891022192,
+  "test_set_seconds_median_of_3": 22.18179059699969,
+  "ms_per_sample_batched": 2.9186566574999593,
+  "batch1_latency_p50_ms": 9.008296499814605,
+  "batch1_latency_p95_ms": 10.834170699763478,
+  "params_M": 109.485316,
+  "size_mb": 437.9648
+}

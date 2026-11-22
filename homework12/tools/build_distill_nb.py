@@ -52,7 +52,7 @@ code("""
 from datasets import load_dataset
 ds = load_dataset("fancyzhx/ag_news")
 train, test = ds["train"], ds["test"]
-print(ds); print(np.bincount(train["label"]), np.bincount(test["label"]))
+print(ds); print(np.bincount(np.array(list(train["label"]))), np.bincount(np.array(list(test["label"]))))
 from transformers import AutoTokenizer, AutoModelForSequenceClassification
 tok = AutoTokenizer.from_pretrained(TEACHER_DIR)
 stu_tok = AutoTokenizer.from_pretrained("distilbert-base-uncased")
@@ -64,10 +64,10 @@ Sequences are tokenized once (max 128 tokens, dynamic padding per batch).
 """)
 code("""
 def tokenize(split):
-    return tok(split["text"], truncation=True, max_length=MAX_LEN)["input_ids"]
+    return tok(list(split["text"]), truncation=True, max_length=MAX_LEN)["input_ids"]
 t0 = time.time()
 train_ids, test_ids = tokenize(train), tokenize(test)
-train_y, test_y = np.array(train["label"]), np.array(test["label"])
+train_y, test_y = np.array(list(train["label"])), np.array(list(test["label"]))
 print(f"tokenized in {time.time()-t0:.1f}s | mean len train {np.mean([len(x) for x in train_ids]):.1f}, max {max(len(x) for x in train_ids)}")
 
 def collate(ids_list):
