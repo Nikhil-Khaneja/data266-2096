@@ -1,0 +1,3 @@
+student_CE_only  agrees with teacher on 96.91% of test samples | correct when teacher wrong: 118 | wrong when teacher right: 100
+distill_T1       agrees with teacher on 97.18% of test samples | correct when teacher wrong: 107 | wrong when teacher right: 95
+distill_T4       agrees with teacher on 97.16% of test samples | correct when teacher wrong: 106 | wrong when teacher right: 92

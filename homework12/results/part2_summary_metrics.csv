@@ -1,0 +1,5 @@
+model,accuracy,macro_f1,test_set_seconds,ms_per_sample_batched,b1_latency_p50_ms,b1_latency_p95_ms,params_M,size_mb,train_minutes,speedup_vs_teacher,size_vs_teacher,acc_gap_vs_teacher_pts
+teacher (BERT-base),0.9443,0.9444,22.1818,2.9187,9.0083,10.8342,109.4853,437.9648,,1.000,1.000,0.000
+student_CE_only (alpha=1),0.9467,0.9467,12.1475,1.5984,5.7543,7.8100,66.9565,267.8387,10.903,1.826,0.612,+0.237
+distill_T1 (alpha=0.5),0.9459,0.9459,11.7249,1.5427,4.3411,5.6857,66.9565,267.8387,10.894,1.892,0.612,+0.158
+distill_T4 (alpha=0.5),0.9462,0.9462,11.5127,1.5148,4.5023,5.7117,66.9565,267.8387,10.897,1.927,0.612,+0.184
