@@ -266,7 +266,45 @@ for c in part2[3:]:
     if c.source.lstrip().startswith("## 7. Evaluation"): S(7)
     (md if c.cell_type == "markdown" else code)(c.source)
 
-md("## Part 2 findings\n\n*(written after the recorded run)*")
+S(7)
+md("""
+## Part 2 findings
+
+Recorded run: Colab **Tesla T4**, teacher = instructor `teacher_model/` (BERT-base, 109.5M params), student = `distilbert-base-uncased`
+(67.0M), AG News 120k train / 7.6k test, SEED 2096, 2 epochs, loss = `alpha*CE + (1-alpha)*T^2*KL`, alpha = 0.5.
+
+| model | test acc | macro-F1 | test-set time (fp32, batch 128) | batch-1 p50 / p95 | params | size on disk | train time |
+|---|---|---|---|---|---|---|---|
+| teacher (BERT-base) | 94.43 % | 0.9444 | 22.18 s | 9.01 / 10.83 ms | 109.5 M | 438.0 MB | n/a (given) |
+| student, CE only (alpha=1) | 94.67 % | 0.9467 | 12.15 s | 5.75 / 7.81 ms | 67.0 M | 267.8 MB | 10.9 min |
+| distilled, T=1 | 94.59 % | 0.9459 | 11.72 s | 4.34 / 5.69 ms | 67.0 M | 267.8 MB | 10.9 min |
+| distilled, T=4 | 94.62 % | 0.9462 | 11.51 s | 4.50 / 5.71 ms | 67.0 M | 267.8 MB | 10.9 min |
+
+* **Student vs teacher:** the distilled DistilBERT matches the teacher's accuracy (94.59 / 94.62 % vs 94.43 %, i.e. +0.16 / +0.18 points,
+  about 12-14 test samples) while being **39 % smaller** (268 vs 438 MB, 61 % of the parameters) and **1.9x faster** on the full test set
+  (11.5-11.7 s vs 22.2 s). Batch-1 latency drops 9.0 -> 4.3-4.5 ms.
+* **Is distillation itself helping? Not measurably here.** The binomial standard error of an accuracy near 94.5 % on 7,600 samples is
+  about 0.26 points, so the teacher and all three students are statistically indistinguishable, and the CE-only student (94.67 %) is as
+  good as the distilled ones. The T=1 / T=4 vs CE-only differences (-0.08 / -0.05 points) are 6 and 4 samples. This is one seed per
+  configuration, so no ranking of T=1 vs T=4 can be claimed. Epoch-1 accuracies (CE-only 94.09, T=1 93.83, T=4 94.24 %) are likewise
+  within noise.
+* **What distillation did change:** the students agree more with the teacher (97.18 % T=1, 97.16 % T=4 vs 96.91 % CE-only, about +20 test
+  samples) - they copy the teacher's behaviour slightly more closely, including its mistakes - but this does not translate into accuracy.
+* **Loss trends:** CE falls from ~0.98 (step 100) to ~0.11-0.15 by the end for every run. The T^2-scaled KL term is much larger for T=4
+  (7.2 at step 100, ~0.31 at the end) than for T=1 (0.95 -> 0.08), which is why the T=4 total loss sits higher (0.22 vs 0.09): softening
+  exposes the teacher's secondary class probabilities, which the student has to fit as well. T=4's CE on true labels ends slightly
+  higher (0.136 vs 0.109 for T=1 at step 3500), i.e. the student fits the hard labels a little less tightly while matching the teacher more.
+* **Why the gain is small (hypotheses, not tested):** (1) the teacher is only ~0.2 points above what a plain DistilBERT already reaches on
+  AG News, so there is little headroom; (2) the teacher's logits on the training set are almost one-hot (it agrees with the labels on
+  98.95 % of training samples and the first sample's T=1 softmax is [0.001, 0.000, 0.998, 0.001]), so even at T=4
+  ([0.127, 0.051, 0.711, 0.111]) the soft targets carry little extra "dark knowledge" beyond the labels; (3) alpha, T and the epoch
+  count were not tuned.
+* **Deviations / caveats:** training used fp16 mixed precision (see section 5) while evaluation is fp32; latency is measured on a shared
+  Colab T4 and the batch-1 numbers vary by about +/-1 ms between identical architectures (CE-only 5.75 ms vs T=1 4.34 ms), so the
+  student-vs-student latency ordering is noise, whereas the teacher-vs-student gap (about 2x) is not. The teacher was not trained by us,
+  so its training data/recipe is unknown beyond "BERT fine-tuned on AG News".
+""")
+
 C[:] = [c for c in C if c.metadata["stage"] <= STAGE_MAX]
 for i, c in enumerate(C):
     if c.cell_type == "code":

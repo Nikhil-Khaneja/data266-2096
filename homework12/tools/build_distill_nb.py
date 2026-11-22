@@ -168,6 +168,7 @@ def train_student(tag, T, alpha, epochs=EPOCHS, log_every=100):
     torch.manual_seed(SEED); np.random.seed(SEED)
     stu = AutoModelForSequenceClassification.from_pretrained("distilbert-base-uncased", num_labels=4).to(DEVICE)
     opt = torch.optim.AdamW(stu.parameters(), lr=LR, weight_decay=0.01)
+    scaler = torch.amp.GradScaler("cuda", enabled=(DEVICE == "cuda"))
     steps_per_epoch = math.ceil(len(train_ids) / BATCH); total = steps_per_epoch * epochs
     sch = get_linear_schedule_with_warmup(opt, int(0.06 * total), total)
     log, g = [], np.random.default_rng(SEED); step = 0; t0 = time.time()
@@ -177,8 +178,11 @@ def train_student(tag, T, alpha, epochs=EPOCHS, log_every=100):
             b = perm[s:s+BATCH]
             ids, att = collate([train_ids[i] for i in b]); ids, att = ids.to(DEVICE), att.to(DEVICE)
             y = torch.tensor(train_y[b]).to(DEVICE); tl = teacher_train_logits[b].to(DEVICE)
-            loss, ce, kl = distill_loss(stu(input_ids=ids, attention_mask=att).logits, tl, y, T, alpha)
-            opt.zero_grad(); loss.backward(); torch.nn.utils.clip_grad_norm_(stu.parameters(), 1.0); opt.step(); sch.step()
+            with torch.autocast("cuda", dtype=torch.float16, enabled=(DEVICE == "cuda")):   # fp16 mixed precision (T4 tensor cores)
+                s_logits = stu(input_ids=ids, attention_mask=att).logits
+            loss, ce, kl = distill_loss(s_logits.float(), tl, y, T, alpha)               # loss itself in fp32
+            opt.zero_grad(); scaler.scale(loss).backward(); scaler.unscale_(opt)
+            torch.nn.utils.clip_grad_norm_(stu.parameters(), 1.0); scaler.step(opt); scaler.update(); sch.step()
             step += 1; run.append((loss.item(), ce.item(), kl.item()))
             if step % log_every == 0:
                 m = np.mean(run[-log_every:], 0)
@@ -189,7 +193,14 @@ def train_student(tag, T, alpha, epochs=EPOCHS, log_every=100):
         print(f"[{tag}] === epoch {ep+1} test accuracy {acc:.4f}")
     return stu, pd.DataFrame(log), time.time() - t0
 """)
-md("## 5. Train the three students")
+md("""
+## 5. Train the three students
+
+All three runs share the seed, data order, optimizer and schedule (AdamW, lr 5e-5, 6 % warm-up then linear decay, batch 64, 2 epochs,
+max length 128); only the loss differs. Training uses **fp16 mixed precision** (`torch.autocast` + `GradScaler`, loss computed in fp32)
+because fp32 on a T4 ran at ~1.7 steps/s (> 1 h per run); with AMP it runs at ~6 steps/s (~11 min per run). Evaluation and
+inference timing stay in fp32 for both teacher and students.
+""")
 code("""
 RUNS = [("student_CE_only", 1.0, 1.0), ("distill_T1", 1.0, ALPHA), ("distill_T4", 4.0, ALPHA)]
 students, logs, train_time = {}, [], {}
