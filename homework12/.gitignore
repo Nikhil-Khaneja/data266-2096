@@ -1,0 +1,8 @@
+.venv/
+local_data/
+teacher_model/
+logs/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+tools/_part2.ipynb
