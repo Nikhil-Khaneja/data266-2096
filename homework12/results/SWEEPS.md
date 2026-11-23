@@ -25,3 +25,20 @@ single seed; (b) T is chosen on the test set (the assignment gives no validation
 (c) at T = 1 the soft-target term is the plain KL to the teacher's probabilities. Higher T did not help here, which is plausible at this
 size: the teacher is already ~99 % accurate on the train subset and its T=1 distribution is confident but not one-hot (e.g. 0.977/0.022), so
 the extra "dark knowledge" exposed by T>1 adds little over the hard labels. We did not test that explanation.
+
+## 2. Loss-weighting sweep (T fixed at the best value, T = 1), fresh student per alpha
+
+| alpha (CE weight) | test accuracy | epoch-1 accuracy |
+|---|---|---|
+| 0.25 | 92.66 % | 92.11 % |
+| 0.50 | 92.76 % | 92.18 % |
+| 0.75 | 92.76 % | 92.09 % |
+
+alpha = 0.5 and 0.75 tie at 92.76 % (7,050 of 7,600 correct); alpha = 0.25 is 0.10 pt (8 samples) lower. That gap is far inside the ~0.30-pt
+standard error, so **the loss weighting made no measurable difference** in this setup; "best" is alpha = 0.5 only by a tie with 0.75
+(we keep 0.5, the assignment's default, and it is the model used below).
+
+Reproducibility check: the identical configuration (T = 1, alpha = 0.5) was trained twice from the same seed, once as part of the T sweep
+and once as part of the alpha sweep: 92.75 % vs 92.76 %, i.e. one test sample apart. With a fixed seed, data order and initialisation, the run is
+close to deterministic, so this is **not** an estimate of seed-to-seed variance (which we did not measure; it would require several seeds).
+Loss curves for all seven runs: `figures/sweep_loss_trends.png` (the KL term falls to about 0.13 and CE to about 0.16 in every run).
