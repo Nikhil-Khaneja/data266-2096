@@ -60,7 +60,8 @@ comparable to the full-budget results above.**
 - Per-class: WORLD degrades most (-2.58 pts; BUSINESS -2.47 is nearly tied); the five teacher-right/student-wrong samples are WORLD-labelled
   items about business/sport topics, where the student is unsure and the teacher is confident.
 - Table HW11.2: teacher 94.43 %, 8.70 / 13.03 ms, 0.439 GB, 438 MB; best student 92.76 %, 4.38 / 6.48 ms, 0.268 GB, 268 MB.
-- Code: `tools/run_sweeps_local.py` (runs `hw12_part2_sweeps_colab.ipynb`'s cells locally; the committed notebook has no outputs), memory:
+- Outputs: `hw12_part2_sweeps_colab.ipynb` now carries the captured run output and loss figure; raw log: `results/sweeps_local_run.log`.
+- Code: `tools/run_sweeps_local.py` (runs `hw12_part2_sweeps_colab.ipynb`'s cells locally; outputs in the committed notebook are the captured log of that run), memory:
   `tools/measure_mem_mps.py`. Same-config rerun differed by one test sample, so it measures determinism, not seed variance.
 
 ## Deviations

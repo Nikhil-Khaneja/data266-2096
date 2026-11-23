@@ -1,0 +1,331 @@
+
+===== cell 0 =====
+SID4=2096 SEED=2096 SLICE=96 HP_ID=2 CLS_A=6 CLS_B=9  (only SEED is used)
+python 3.11.16 | torch 2.15.0 | transformers 5.24.0 | datasets 5.2.0 | device mps
+{'MAX_LEN': 128, 'BATCH': 64, 'EPOCHS': 2, 'LR': 5e-05, 'ALPHA': 0.5}
+
+===== cell 1 =====
+TEACHER_DIR: /Users/nk/Documents/GEN-AI/data266-2096/homework12/teacher_model ['model.safetensors', 'tokenizer_config.json', 'special_tokens_map.json', 'config.json', 'tokenizer.json', 'vocab.txt']
+
+===== cell 2 =====
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+DatasetDict({
+    train: Dataset({
+        features: ['text', 'label'],
+        num_rows: 120000
+    })
+    test: Dataset({
+        features: ['text', 'label'],
+        num_rows: 7600
+    })
+})
+[30000 30000 30000 30000] [1900 1900 1900 1900]
+same vocab teacher/student: True
+
+===== cell 3 =====
+TRAIN SUBSET 20000 [4921 4952 5113 5014]
+tokenized in 3.1s | mean len train 52.8, max 128
+
+===== cell 4 =====
+W1122 17:06:33.793000 20471 torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+W1122 17:06:33.900000 20471 torch/utils/_pytree.py:646] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W1122 17:06:33.918000 20471 torch/utils/_pytree.py:646] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+
+teacher params: 109.485316 M | labels: {0: 'WORLD', 1: 'SPORTS', 2: 'BUSINESS', 3: 'SCI/TECH'}
+extracted teacher logits in 74s
+logits shape: (20000, 4)
+teacher accuracy on the train set (agreement with true labels): 0.9893
+example teacher softmax T=1 : [0.    0.    0.977 0.022]
+example teacher softmax T=4 : [0.077 0.055 0.625 0.243]
+
+===== cell 5 =====
+{
+ "model": "teacher (BERT-base)",
+ "accuracy": 0.9443421052631579,
+ "macro_f1": 0.944391891022192,
+ "test_set_seconds": 30.29179083753843,
+ "ms_per_sample_batched": 3.9857619523076875,
+ "b1_latency_p50_ms": 8.100854000076652,
+ "b1_latency_p95_ms": 13.690122868865691,
+ "params_M": 109.485316,
+ "size_mb": 437.9648
+}
+
+===== cell 6 =====
+loss sanity checks passed
+
+===== cell 7 =====
+
+===== cell 8 =====
+
+===== cell 9 =====
+
+[transformers] [1mDistilBertForSequenceClassification LOAD REPORT[0m from: distilbert-base-uncased
+Key                     | Status     | 
+------------------------+------------+-
+vocab_transform.weight  | UNEXPECTED | 
+vocab_transform.bias    | UNEXPECTED | 
+vocab_layer_norm.bias   | UNEXPECTED | 
+vocab_layer_norm.weight | UNEXPECTED | 
+vocab_projector.bias    | UNEXPECTED | 
+pre_classifier.weight   | MISSING    | 
+classifier.bias         | MISSING    | 
+pre_classifier.bias     | MISSING    | 
+classifier.weight       | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+[T1_a0.5] ep 1 step 100/626 loss 0.6161 ce 0.6283 kl 0.6038 (98s)
+[T1_a0.5] ep 1 step 200/626 loss 0.2855 ce 0.2999 kl 0.2711 (200s)
+[T1_a0.5] ep 1 step 300/626 loss 0.2334 ce 0.2489 kl 0.2180 (307s)
+[T1_a0.5] === epoch 1 test accuracy 0.9218
+[T1_a0.5] ep 2 step 400/626 loss 0.1659 ce 0.1800 kl 0.1518 (438s)
+[T1_a0.5] ep 2 step 500/626 loss 0.1479 ce 0.1620 kl 0.1339 (545s)
+[T1_a0.5] ep 2 step 600/626 loss 0.1466 ce 0.1621 kl 0.1310 (656s)
+[T1_a0.5] === epoch 2 test accuracy 0.9275
+
+T1_a0.5: T=1.0 alpha=0.5 -> test accuracy 0.9275 (epochs [0.9218421052631579, 0.9275]) in 11.8 min
+
+===== cell 10 =====
+
+[transformers] [1mDistilBertForSequenceClassification LOAD REPORT[0m from: distilbert-base-uncased
+Key                     | Status     | 
+------------------------+------------+-
+vocab_transform.weight  | UNEXPECTED | 
+vocab_transform.bias    | UNEXPECTED | 
+vocab_layer_norm.bias   | UNEXPECTED | 
+vocab_layer_norm.weight | UNEXPECTED | 
+vocab_projector.bias    | UNEXPECTED | 
+pre_classifier.weight   | MISSING    | 
+classifier.bias         | MISSING    | 
+pre_classifier.bias     | MISSING    | 
+classifier.weight       | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+[T2_a0.5] ep 1 step 100/626 loss 1.4480 ce 0.6426 kl 2.2533 (117s)
+[T2_a0.5] ep 1 step 200/626 loss 0.5972 ce 0.3545 kl 0.8399 (233s)
+[T2_a0.5] ep 1 step 300/626 loss 0.4779 ce 0.2946 kl 0.6613 (358s)
+[T2_a0.5] === epoch 1 test accuracy 0.9200
+[T2_a0.5] ep 2 step 400/626 loss 0.3288 ce 0.2139 kl 0.4438 (500s)
+[T2_a0.5] ep 2 step 500/626 loss 0.2875 ce 0.1908 kl 0.3843 (617s)
+[T2_a0.5] ep 2 step 600/626 loss 0.2889 ce 0.1928 kl 0.3849 (759s)
+[T2_a0.5] === epoch 2 test accuracy 0.9271
+
+T2_a0.5: T=2.0 alpha=0.5 -> test accuracy 0.9271 (epochs [0.92, 0.9271052631578948]) in 13.8 min
+
+===== cell 11 =====
+
+[transformers] [1mDistilBertForSequenceClassification LOAD REPORT[0m from: distilbert-base-uncased
+Key                     | Status     | 
+------------------------+------------+-
+vocab_transform.weight  | UNEXPECTED | 
+vocab_transform.bias    | UNEXPECTED | 
+vocab_layer_norm.bias   | UNEXPECTED | 
+vocab_layer_norm.weight | UNEXPECTED | 
+vocab_projector.bias    | UNEXPECTED | 
+pre_classifier.weight   | MISSING    | 
+classifier.bias         | MISSING    | 
+pre_classifier.bias     | MISSING    | 
+classifier.weight       | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+[T5_a0.5] ep 1 step 100/626 loss 2.7256 ce 0.6638 kl 4.7875 (154s)
+[T5_a0.5] ep 1 step 200/626 loss 0.9188 ce 0.4433 kl 1.3943 (286s)
+[T5_a0.5] ep 1 step 300/626 loss 0.7326 ce 0.3551 kl 1.1100 (421s)
+[T5_a0.5] === epoch 1 test accuracy 0.9164
+[T5_a0.5] ep 2 step 400/626 loss 0.4996 ce 0.2513 kl 0.7479 (595s)
+[T5_a0.5] ep 2 step 500/626 loss 0.4369 ce 0.2200 kl 0.6539 (745s)
+[T5_a0.5] ep 2 step 600/626 loss 0.4411 ce 0.2240 kl 0.6582 (887s)
+[T5_a0.5] === epoch 2 test accuracy 0.9257
+
+T5_a0.5: T=5.0 alpha=0.5 -> test accuracy 0.9257 (epochs [0.9164473684210527, 0.9256578947368421]) in 16.0 min
+
+===== cell 12 =====
+
+[transformers] [1mDistilBertForSequenceClassification LOAD REPORT[0m from: distilbert-base-uncased
+Key                     | Status     | 
+------------------------+------------+-
+vocab_transform.weight  | UNEXPECTED | 
+vocab_transform.bias    | UNEXPECTED | 
+vocab_layer_norm.bias   | UNEXPECTED | 
+vocab_layer_norm.weight | UNEXPECTED | 
+vocab_projector.bias    | UNEXPECTED | 
+pre_classifier.weight   | MISSING    | 
+classifier.bias         | MISSING    | 
+pre_classifier.bias     | MISSING    | 
+classifier.weight       | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+[T10_a0.5] ep 1 step 100/626 loss 2.7736 ce 0.6656 kl 4.8815 (266s)
+[T10_a0.5] ep 1 step 200/626 loss 0.9214 ce 0.4532 kl 1.3895 (398s)
+[T10_a0.5] ep 1 step 300/626 loss 0.7267 ce 0.3586 kl 1.0949 (521s)
+[T10_a0.5] === epoch 1 test accuracy 0.9179
+[T10_a0.5] ep 2 step 400/626 loss 0.4975 ce 0.2534 kl 0.7417 (655s)
+[T10_a0.5] ep 2 step 500/626 loss 0.4443 ce 0.2274 kl 0.6612 (769s)
+[T10_a0.5] ep 2 step 600/626 loss 0.4386 ce 0.2250 kl 0.6522 (878s)
+[T10_a0.5] === epoch 2 test accuracy 0.9262
+
+T10_a0.5: T=10.0 alpha=0.5 -> test accuracy 0.9262 (epochs [0.9178947368421052, 0.9261842105263158]) in 15.4 min
+
+===== cell 13 =====
+   T  accuracy  epoch1  epoch2
+ 1.0    0.9275  0.9218  0.9275
+ 2.0    0.9271  0.9200  0.9271
+ 5.0    0.9257  0.9164  0.9257
+10.0    0.9262  0.9179  0.9262
+best temperature: 1.0 | spread across T: 0.18 pts; binomial SE ~ 0.26 pts
+
+===== cell 14 =====
+
+[transformers] [1mDistilBertForSequenceClassification LOAD REPORT[0m from: distilbert-base-uncased
+Key                     | Status     | 
+------------------------+------------+-
+vocab_transform.weight  | UNEXPECTED | 
+vocab_transform.bias    | UNEXPECTED | 
+vocab_layer_norm.bias   | UNEXPECTED | 
+vocab_layer_norm.weight | UNEXPECTED | 
+vocab_projector.bias    | UNEXPECTED | 
+pre_classifier.weight   | MISSING    | 
+classifier.bias         | MISSING    | 
+pre_classifier.bias     | MISSING    | 
+classifier.weight       | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+[a0.25_T1] ep 1 step 100/626 loss 0.6105 ce 0.6289 kl 0.6043 (109s)
+[a0.25_T1] ep 1 step 200/626 loss 0.2775 ce 0.2990 kl 0.2703 (218s)
+[a0.25_T1] ep 1 step 300/626 loss 0.2249 ce 0.2479 kl 0.2172 (331s)
+[a0.25_T1] === epoch 1 test accuracy 0.9211
+[a0.25_T1] ep 2 step 400/626 loss 0.1603 ce 0.1829 kl 0.1528 (460s)
+[a0.25_T1] ep 2 step 500/626 loss 0.1390 ce 0.1626 kl 0.1311 (566s)
+[a0.25_T1] ep 2 step 600/626 loss 0.1380 ce 0.1639 kl 0.1293 (682s)
+[a0.25_T1] === epoch 2 test accuracy 0.9266
+
+a0.25_T1: T=1.0 alpha=0.25 -> test accuracy 0.9266 (epochs [0.9210526315789473, 0.9265789473684211]) in 12.2 min
+
+===== cell 15 =====
+
+[transformers] [1mDistilBertForSequenceClassification LOAD REPORT[0m from: distilbert-base-uncased
+Key                     | Status     | 
+------------------------+------------+-
+vocab_transform.weight  | UNEXPECTED | 
+vocab_transform.bias    | UNEXPECTED | 
+vocab_layer_norm.bias   | UNEXPECTED | 
+vocab_layer_norm.weight | UNEXPECTED | 
+vocab_projector.bias    | UNEXPECTED | 
+pre_classifier.weight   | MISSING    | 
+classifier.bias         | MISSING    | 
+pre_classifier.bias     | MISSING    | 
+classifier.weight       | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+[a0.5_T1] ep 1 step 100/626 loss 0.6161 ce 0.6283 kl 0.6038 (113s)
+[a0.5_T1] ep 1 step 200/626 loss 0.2855 ce 0.2999 kl 0.2711 (222s)
+[a0.5_T1] ep 1 step 300/626 loss 0.2333 ce 0.2488 kl 0.2179 (332s)
+[a0.5_T1] === epoch 1 test accuracy 0.9218
+[a0.5_T1] ep 2 step 400/626 loss 0.1659 ce 0.1800 kl 0.1517 (462s)
+[a0.5_T1] ep 2 step 500/626 loss 0.1478 ce 0.1618 kl 0.1338 (573s)
+[a0.5_T1] ep 2 step 600/626 loss 0.1465 ce 0.1620 kl 0.1310 (691s)
+[a0.5_T1] === epoch 2 test accuracy 0.9276
+
+a0.5_T1: T=1.0 alpha=0.5 -> test accuracy 0.9276 (epochs [0.9218421052631579, 0.9276315789473685]) in 12.4 min
+
+===== cell 16 =====
+
+[transformers] [1mDistilBertForSequenceClassification LOAD REPORT[0m from: distilbert-base-uncased
+Key                     | Status     | 
+------------------------+------------+-
+vocab_transform.weight  | UNEXPECTED | 
+vocab_transform.bias    | UNEXPECTED | 
+vocab_layer_norm.bias   | UNEXPECTED | 
+vocab_layer_norm.weight | UNEXPECTED | 
+vocab_projector.bias    | UNEXPECTED | 
+pre_classifier.weight   | MISSING    | 
+classifier.bias         | MISSING    | 
+pre_classifier.bias     | MISSING    | 
+classifier.weight       | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+[a0.75_T1] ep 1 step 100/626 loss 0.6224 ce 0.6286 kl 0.6037 (123s)
+[a0.75_T1] ep 1 step 200/626 loss 0.2950 ce 0.3022 kl 0.2733 (230s)
+[a0.75_T1] ep 1 step 300/626 loss 0.2427 ce 0.2504 kl 0.2196 (334s)
+[a0.75_T1] === epoch 1 test accuracy 0.9209
+[a0.75_T1] ep 2 step 400/626 loss 0.1738 ce 0.1803 kl 0.1541 (457s)
+[a0.75_T1] ep 2 step 500/626 loss 0.1567 ce 0.1631 kl 0.1375 (557s)
+[a0.75_T1] ep 2 step 600/626 loss 0.1567 ce 0.1636 kl 0.1360 (660s)
+[a0.75_T1] === epoch 2 test accuracy 0.9276
+
+a0.75_T1: T=1.0 alpha=0.75 -> test accuracy 0.9276 (epochs [0.920921052631579, 0.9276315789473685]) in 11.7 min
+
+===== cell 17 =====
+T = 1.0
+ alpha  accuracy  epoch1  epoch2
+  0.25    0.9266  0.9211  0.9266
+  0.50    0.9276  0.9218  0.9276
+  0.75    0.9276  0.9209  0.9276
+same config (T=1.0, alpha=0.5) trained twice: 0.9275 vs 0.9276 -> run-to-run difference 0.01 pts
+
+===== cell 18 =====
+cell18:8: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+
+===== cell 19 =====
+best distilled student: a0.5_T1 {'group': 'alpha-sweep', 'T': 1.0, 'alpha': 0.5, 'test_acc': 0.9276315789473685, 'epoch_acc': [0.9218421052631579, 0.9276315789473685], 'train_minutes': 12.377241198221842, 'final_loss': 0.14651449508965014}
+
+
+===== cell 20 =====
+  class_    n  teacher_acc  student_acc  delta_pts  teacher_right_student_wrong  student_right_teacher_wrong
+   WORLD 1900       0.9489       0.9232    -2.5789                           74                           25
+  SPORTS 1900       0.9884       0.9821    -0.6316                           17                            5
+BUSINESS 1900       0.9137       0.8889    -2.4737                           89                           42
+SCI/TECH 1900       0.9263       0.9163    -1.0000                           78                           59
+class that degrades most: WORLD (-2.58 pts)
+teacher confusion:
+ [[1803   10   50   37]
+ [   9 1878    6    7]
+ [  33    6 1736  125]
+ [  28    9  103 1760]]
+student confusion:
+ [[1754   35   64   47]
+ [  15 1866   13    6]
+ [  45    4 1689  162]
+ [  48   11  100 1741]]
+
+===== cell 21 =====
+74 test samples of class WORLD where teacher is right and student is wrong
+--- test #6965 | true=WORLD | teacher=WORLD (1.00) | student=BUSINESS (0.56)
+    Justices hear cases on shipping wine (USATODAY.com) USATODAY.com - States that block direct shipments of wine to consumers from out-of-state wineries faced skeptical comments from Supreme Court justices on Tuesday.
+--- test #7238 | true=WORLD | teacher=WORLD (1.00) | student=SPORTS (0.96)
+    Bangladesh boss slams detractors Bangladesh's coach says they still deserve Test status after their 30th defeat, to India.
+--- test #7344 | true=WORLD | teacher=WORLD (0.99) | student=BUSINESS (0.71)
+    Briefly: Israel, Egypt and US trade pact Egypt, Israel and the United States have reached an agreement that allows Egyptian industry to sell products using Israeli parts duty free in America.
+--- test #295 | true=WORLD | teacher=WORLD (1.00) | student=BUSINESS (0.41)
+    Producer sues for Rings profits Hollywood producer Saul Zaentz sues the producers of The Lord of the Rings for \$20m in royalties.
+--- test #1149 | true=WORLD | teacher=WORLD (0.92) | student=BUSINESS (0.73)
+    Alert shuts Los Angeles airport Parts of Los Angeles international airport are temporarily closed down amid reports of a security breach.
+
+token length of the 5 examples: [48, 26, 37, 32, 25] | mean over all test: 52.5 | mean over all teacher-right/student-wrong: 49.8
+
+student's wrong label on ALL teacher-right/student-wrong samples:
+ BUSINESS -> SCI/TECH    71
+SCI/TECH -> BUSINESS    46
+WORLD -> BUSINESS       29
+SCI/TECH -> WORLD       27
+WORLD -> SPORTS         26
+WORLD -> SCI/TECH       19
+BUSINESS -> WORLD       18
+SPORTS -> WORLD          9
+SPORTS -> BUSINESS       7
+SCI/TECH -> SPORTS       5
+SPORTS -> SCI/TECH       1
