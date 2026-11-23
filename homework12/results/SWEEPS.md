@@ -73,3 +73,41 @@ student is mostly unsure (0.41-0.73 in four of five; the cricket item is the exc
 Over all 258 such samples, the student's errors concentrate in the BUSINESS<->SCI/TECH pair (71 + 46) and WORLD->BUSINESS (29). A plausible reading,
 which these examples do not prove, is that the smaller student relies more on topic words and less on the style or source cues the teacher
 learned, so it fails when a label is only weakly tied to the topic. Five examples cannot establish that.
+
+## 4. Tables (spec says "HW11"; this repository's homework is HW12)
+
+**Table HW11.1 -- Base LLM vs GPTQ LLM** (facebook/opt-125m, Colab T4, CUDA; measured in the earlier Part 1 run, `results/part1_gptq_summary.csv`).
+Quality metric = Wikitext2 perplexity (lower is better). Latency = batch-1 generation latency per request, ms.
+
+| model | perplexity | p50 latency (ms) | p95 latency (ms) | peak memory (GB) | size on disk (MB) |
+|---|---|---|---|---|---|
+| Base LLM (fp16) | 27.656 | 582.4 | 776.5 | 1.412 | 250.5 |
+| GPTQ LLM (4-bit, g128) | 30.976 | 985.7 | 1369.8 | 1.155 | 125.1 |
+
+**Table HW11.2 -- Teacher BERT-base vs best distilled student** (this local MPS run; batch-1 forward latency over 200 test samples, ms;
+`results/table_hw11_2.csv`). The student is the T = 1, alpha = 0.5 model trained on the 20k-sample budget.
+
+| model | accuracy | p50 latency (ms) | p95 latency (ms) | peak memory (GB) | size on disk (MB) |
+|---|---|---|---|---|---|
+| Teacher BERT-base | 94.43 % | 8.70 | 13.03 | 0.439 | 438.0 |
+| Best distilled student (DistilBERT) | 92.76 % | 4.38 | 6.48 | 0.268 | 267.8 |
+
+Measurement notes: the two tables are on different hardware (CUDA T4 vs Apple MPS) and different memory counters (`torch.cuda.max_memory_allocated`
+vs the largest `torch.mps.current_allocated_memory()` seen during inference on 1,024 samples, measured in a fresh process per model by
+`tools/measure_mem_mps.py`; MPS has no peak counter). Use each table's *ratios*, not cross-table absolute values. An earlier in-notebook
+MPS memory column (2.156 GB for both models) was discarded: it read the allocator's driver pool, not the model's use. The student's accuracy
+is from the reduced 20k-sample budget (full-budget Colab students scored 94.6 %, see the README), so its 1.67-pt gap to the teacher here is
+partly a training-budget effect.
+
+## 5. Quantization vs distillation (measurements, not cross-task accuracy comparisons)
+
+GPTQ 4-bit halved the opt-125m checkpoint (250.5 -> 125.1 MB, -50.1 %) and cut peak GPU memory by 18.2 % (1.412 -> 1.155 GB), at a cost of
++3.3 perplexity (+12.0 % relative to its own baseline) and a *slower* generation on the T4 (p50 582 -> 986 ms, 1.69x; p95 1.76x), because the
+4-bit kernels dequantise on the fly and this model is too small for memory traffic to dominate. Distillation replaced BERT-base with a 6-layer
+DistilBERT that is 38.8 % smaller on disk (438 -> 268 MB), uses 39 % less inference memory (0.439 -> 0.268 GB) and halves batch-1 latency
+(p50 8.70 -> 4.38 ms, p95 13.03 -> 6.48 ms), at a cost of 1.7 accuracy points relative to its own teacher in this reduced-budget run (the earlier
+full-budget run showed no measurable gap, within noise). The costs differ in kind: quantization needs no training and keeps the architecture, but
+bought no speed here; distillation needs a training run and a teacher, and changes the model. For a **latency-bound** deployment I would try
+distillation first, since it is the only one of the two that made inference faster in our measurements; for a **memory- or storage-bound**
+deployment I would try GPTQ first, since it gave the largest reduction in checkpoint size (-50.1 % vs -38.8 %) with no retraining, while
+remembering that its measured peak-memory saving was only 18 % and that the two memory numbers come from different hardware and counters.
