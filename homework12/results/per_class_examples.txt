@@ -1,0 +1,26 @@
+74 test samples of class WORLD where teacher is right and student is wrong
+--- test #6965 | true=WORLD | teacher=WORLD (1.00) | student=BUSINESS (0.56)
+    Justices hear cases on shipping wine (USATODAY.com) USATODAY.com - States that block direct shipments of wine to consumers from out-of-state wineries faced skeptical comments from Supreme Court justices on Tuesday.
+--- test #7238 | true=WORLD | teacher=WORLD (1.00) | student=SPORTS (0.96)
+    Bangladesh boss slams detractors Bangladesh's coach says they still deserve Test status after their 30th defeat, to India.
+--- test #7344 | true=WORLD | teacher=WORLD (0.99) | student=BUSINESS (0.71)
+    Briefly: Israel, Egypt and US trade pact Egypt, Israel and the United States have reached an agreement that allows Egyptian industry to sell products using Israeli parts duty free in America.
+--- test #295 | true=WORLD | teacher=WORLD (1.00) | student=BUSINESS (0.41)
+    Producer sues for Rings profits Hollywood producer Saul Zaentz sues the producers of The Lord of the Rings for \$20m in royalties.
+--- test #1149 | true=WORLD | teacher=WORLD (0.92) | student=BUSINESS (0.73)
+    Alert shuts Los Angeles airport Parts of Los Angeles international airport are temporarily closed down amid reports of a security breach.
+
+token length of the 5 examples: [48, 26, 37, 32, 25] | mean over all test: 52.5 | mean over all teacher-right/student-wrong: 49.8
+
+student's wrong label on ALL teacher-right/student-wrong samples:
+ BUSINESS -> SCI/TECH    71
+SCI/TECH -> BUSINESS    46
+WORLD -> BUSINESS       29
+SCI/TECH -> WORLD       27
+WORLD -> SPORTS         26
+WORLD -> SCI/TECH       19
+BUSINESS -> WORLD       18
+SPORTS -> WORLD          9
+SPORTS -> BUSINESS       7
+SCI/TECH -> SPORTS       5
+SPORTS -> SCI/TECH       1

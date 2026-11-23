@@ -42,3 +42,34 @@ Reproducibility check: the identical configuration (T = 1, alpha = 0.5) was trai
 and once as part of the alpha sweep: 92.75 % vs 92.76 %, i.e. one test sample apart. With a fixed seed, data order and initialisation, the run is
 close to deterministic, so this is **not** an estimate of seed-to-seed variance (which we did not measure; it would require several seeds).
 Loss curves for all seven runs: `figures/sweep_loss_trends.png` (the KL term falls to about 0.13 and CE to about 0.16 in every run).
+
+## 3. Per-class accuracy, teacher vs best student (T = 1, alpha = 0.5; 1,900 test samples per class)
+
+| class | teacher | student | change | teacher right / student wrong | student right / teacher wrong |
+|---|---|---|---|---|---|
+| WORLD    | 94.89 % | 92.32 % | **-2.58 pts** | 74 | 25 |
+| SPORTS   | 98.84 % | 98.21 % | -0.63 pts | 17 | 5 |
+| BUSINESS | 91.37 % | 88.89 % | -2.47 pts | 89 | 42 |
+| SCI/TECH | 92.63 % | 91.63 % | -1.00 pts | 78 | 59 |
+
+**Class that degrades most: WORLD (-2.58 pts)**, but BUSINESS is within 0.1 pt of it (-2.47) -- with 1,900 samples per class that ordering is
+not reliable; both are the classes that lose most. SPORTS, the easiest class for both models, loses least.
+
+Five test samples (random draw, `SEED = 2096`, from the 74 WORLD samples the teacher gets right and the student gets wrong; full output in
+`results/per_class_examples.txt`):
+
+1. #6965 -- "Justices hear cases on shipping wine ... States that block direct shipments of wine to consumers ... faced skeptical comments from Supreme Court justices" -- teacher WORLD (1.00), student BUSINESS (0.56)
+2. #7238 -- "Bangladesh boss slams detractors -- Bangladesh's coach says they still deserve Test status after their 30th defeat, to India." -- teacher WORLD (1.00), student SPORTS (0.96)
+3. #7344 -- "Briefly: Israel, Egypt and US trade pact ... allows Egyptian industry to sell products using Israeli parts duty free in America." -- teacher WORLD (0.99), student BUSINESS (0.71)
+4. #295 -- "Producer sues for Rings profits -- Hollywood producer Saul Zaentz sues the producers of The Lord of the Rings for $20m in royalties." -- teacher WORLD (1.00), student BUSINESS (0.41)
+5. #1149 -- "Alert shuts Los Angeles airport -- Parts of Los Angeles international airport are temporarily closed down amid reports of a security breach." -- teacher WORLD (0.92), student BUSINESS (0.73)
+
+**What they have in common.** All five are labelled WORLD but are *about* another class's subject matter: commerce and law (wine shipments, a
+trade pact, a royalties lawsuit) or sport (Test cricket); four of the five are not international stories at all (a US Supreme Court case, a Hollywood
+lawsuit, a US airport), so the WORLD label reflects the news section they came from rather than their topic. Topic vocabulary therefore points to
+BUSINESS (4 of 5) or SPORTS (1 of 5), and that is exactly where the student goes. The teacher is confident on all five (0.92-1.00), whereas the
+student is mostly unsure (0.41-0.73 in four of five; the cricket item is the exception at 0.96). They are also short headline-plus-one-sentence items
+(25-48 tokens vs a test mean of 52.5), but that is a weak signal -- the mean over all 258 teacher-right/student-wrong samples is 49.8 tokens.
+Over all 258 such samples, the student's errors concentrate in the BUSINESS<->SCI/TECH pair (71 + 46) and WORLD->BUSINESS (29). A plausible reading,
+which these examples do not prove, is that the smaller student relies more on topic words and less on the style or source cues the teacher
+learned, so it fails when a label is only weakly tied to the topic. Five examples cannot establish that.
