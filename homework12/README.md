@@ -48,11 +48,27 @@ Short version:
   noise**: the accuracy standard error is ~0.26 points on 7,600 test samples
   and only one seed was run.
 
+## Measurement and analysis: sweeps (reduced budget, local run)
+
+Full write-up, tables HW11.1 / HW11.2, per-class analysis and the five examples are in `results/SWEEPS.md`. **These sweeps were run locally on
+Apple MPS with a 20,000-sample training subset (not 120,000) because the Colab T4 quota ran out; their absolute accuracies (~92.7 %) are not
+comparable to the full-budget results above.**
+
+- Temperature sweep (alpha = 0.5): T=1 92.75 %, T=2 92.71 %, T=5 92.57 %, T=10 92.62 %; best T = 1, but the 0.18-pt spread is inside the ~0.30-pt
+  standard error and T was chosen on the test set.
+- Loss weighting (T = 1): alpha 0.25 / 0.5 / 0.75 = 92.66 / 92.76 / 92.76 %; no measurable effect.
+- Per-class: WORLD degrades most (-2.58 pts; BUSINESS -2.47 is nearly tied); the five teacher-right/student-wrong samples are WORLD-labelled
+  items about business/sport topics, where the student is unsure and the teacher is confident.
+- Table HW11.2: teacher 94.43 %, 8.70 / 13.03 ms, 0.439 GB, 438 MB; best student 92.76 %, 4.38 / 6.48 ms, 0.268 GB, 268 MB.
+- Code: `tools/run_sweeps_local.py` (runs `hw12_part2_sweeps_colab.ipynb`'s cells locally; the committed notebook has no outputs), memory:
+  `tools/measure_mem_mps.py`. Same-config rerun differed by one test sample, so it measures determinism, not seed variance.
+
 ## Deviations
 
 - Student training uses fp16 mixed precision (fp32 ran 1.7 steps/s); evaluation
   is fp32.
 - Part 1 base model is `facebook/opt-125m` because the assignment names none.
+- The sweeps (above) use a 20k-sample subset, fp32 on MPS, because Colab GPU quota was exhausted; see `results/SWEEPS.md`.
 - Three cells were patched live in Colab (GPTQ load, tokenizer fix, AMP step)
   and mirrored in `tools/build_colab_nb.py`.
 

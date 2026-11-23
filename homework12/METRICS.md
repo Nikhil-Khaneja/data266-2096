@@ -38,3 +38,18 @@ Standard error of an accuracy near 0.945 on 7,600 samples is ~0.26 points, so no
 Agreement with the teacher on test: CE-only 96.91 %, T=1 97.18 %, T=4 97.16 %.
 Test accuracy after epoch 1 / 2: CE-only 0.9409 / 0.9467, T=1 0.9383 / 0.9459, T=4 0.9424 / 0.9462.
 Sample training log: `results/part2_train_log_sample.csv` (every 500 steps + epoch evals).
+
+## Sweeps (local MPS run, 20,000-sample training subset, 2 epochs; see results/SWEEPS.md)
+
+| run | T | alpha | test acc ep1 / ep2 | train (min) |
+|---|---|---|---|---|
+| T1_a0.5 | 1 | 0.5 | 0.9218 / 0.9275 | 11.8 |
+| T2_a0.5 | 2 | 0.5 | 0.9200 / 0.9271 | 13.8 |
+| T5_a0.5 | 5 | 0.5 | 0.9164 / 0.9257 | 16.0 |
+| T10_a0.5 | 10 | 0.5 | 0.9179 / 0.9262 | 15.4 |
+| a0.25_T1 | 1 | 0.25 | 0.9211 / 0.9266 | 12.2 |
+| a0.5_T1 | 1 | 0.5 | 0.9218 / 0.9276 | 12.4 |
+| a0.75_T1 | 1 | 0.75 | 0.9209 / 0.9276 | 11.7 |
+
+Binomial SE at 92.7 % on 7,600 samples is ~0.30 points. Per-class (teacher -> student): WORLD 94.89 -> 92.32, SPORTS 98.84 -> 98.21,
+BUSINESS 91.37 -> 88.89, SCI/TECH 92.63 -> 91.63. Tables HW11.1 / HW11.2: results/table_hw11_1.csv, results/table_hw11_2.csv.

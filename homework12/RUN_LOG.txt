@@ -31,3 +31,12 @@ distill_T1        0.9383        0.9459        10.89
 distill_T4        0.9424        0.9462        10.90
 
 Agreement with teacher on test: CE-only 96.91%, T=1 97.18%, T=4 97.16%
+
+--- Sweeps (second session) ---
+Colab sweeps notebook: runtime disconnected before any sweep run finished; reconnect refused ("Cannot connect to GPU backend ... usage limits").
+Re-ran locally: N_TRAIN=20000 EPOCHS=2 .venv/bin/python tools/run_sweeps_local.py (Apple MPS, torch 2.15.0, SEED=2096), ~95 min for 7 runs.
+teacher logits for the 20k subset extracted in 74 s; teacher train-subset agreement 0.9893.
+T sweep (alpha=0.5): T1 0.9275, T2 0.9271, T5 0.9257, T10 0.9262 -> best T=1
+alpha sweep (T=1): 0.25 0.9266, 0.5 0.9276, 0.75 0.9276; same config twice 0.9275 vs 0.9276
+Peak memory re-measured per model in a fresh process (tools/measure_mem_mps.py): teacher 0.439 GB, student 0.268 GB
+(an in-notebook measurement that gave 2.156 GB for both was discarded).
