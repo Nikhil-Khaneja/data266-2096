@@ -33,7 +33,7 @@ output (read from the page) into `results/`; the notebook cells themselves are t
   `results/SWEEPS.md` and the README). The user had asked to finish quickly, was told about the 20k-sample budget and its lower accuracies once the first run finished, and chose to keep going.
 - An MPS memory column that read the allocator pool (identical for both models) was caught on review, discarded and re-measured.
 - The analysis text (best T, per-class explanation, comparison) was written from the printed outputs; the explanations for why T did not help and
-  why the student fails on WORLD items are labelled as untested hypotheses. All numbers come from executed runs.
+  why the student fails on WORLD items (this refers to the superseded 20k-sample run) are labelled as untested hypotheses. All numbers come from executed runs.
 
 ## Sweeps rerun addendum (2026-11-24)
 

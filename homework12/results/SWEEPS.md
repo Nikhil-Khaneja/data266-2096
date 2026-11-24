@@ -109,6 +109,6 @@ replaced BERT-base with a 6-layer DistilBERT that is 38.8 % smaller on disk (438
 loss relative to its own teacher (94.43 -> 94.86 %, optimistic because of the selection above). The costs differ in kind: quantization needs no training
 and keeps the architecture, but bought no speed here; distillation needs a training run and a teacher, and changes the model. For a
 **latency-bound** deployment I would try distillation first, since it is the only one of the two that made inference faster in our measurements;
-for a **storage-bound** deployment I would try GPTQ first, since it gave the larger reduction in checkpoint size (-50.1 % vs -38.8 %) with no
-retraining. For a **memory-bound** deployment these runs do not separate them: the peak-memory savings are similar (-18.2 % and -17.1 %) and come from
-different GPUs, models and workloads.
+for a **memory-bound** deployment I would try GPTQ first, since it gave the larger cut in checkpoint size (-50.1 % vs -38.8 %) with no retraining and a
+slightly larger peak-memory cut (-18.2 % vs -17.1 %), although the two peak-memory figures come from different GPUs, models and workloads, so that
+ordering rests mainly on checkpoint size and is not a strong result.
