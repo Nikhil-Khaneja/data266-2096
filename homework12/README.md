@@ -48,28 +48,30 @@ Short version:
   noise**: the accuracy standard error is ~0.26 points on 7,600 test samples
   and only one seed was run.
 
-## Measurement and analysis: sweeps (reduced budget, local run)
+## Measurement and analysis: sweeps (full data, RTX 4090)
 
-Full write-up, tables HW12.1 / HW12.2, per-class analysis and the five examples are in `results/SWEEPS.md`. **These sweeps were run locally on
-Apple MPS with a 20,000-sample training subset (not 120,000) because the Colab T4 quota ran out; their absolute accuracies (~92.7 %) are not
-comparable to the full-budget results above.**
+Full write-up, tables HW12.1 / HW12.2, per-class analysis and the five examples are in `results/SWEEPS.md`. The sweeps were rerun on an **RTX 4090
+with all 120,000 training samples** (fp16 AMP training, fp32 evaluation, SEED 2096). The earlier 20,000-sample Apple MPS (fp32) sweeps are superseded and kept in
+`results/reduced_budget_20k/`. Part 1 (Table HW12.1) is still the Colab T4 run; the two tables are on different GPUs.
 
-- Temperature sweep (alpha = 0.5): T=1 92.75 %, T=2 92.71 %, T=5 92.57 %, T=10 92.62 %; best T = 1, but the 0.18-pt spread is inside the ~0.30-pt
-  standard error and T was chosen on the test set.
-- Loss weighting (T = 1): alpha 0.25 / 0.5 / 0.75 = 92.66 / 92.76 / 92.76 %; no measurable effect.
-- Per-class: WORLD degrades most (-2.58 pts; BUSINESS -2.47 is nearly tied); the five teacher-right/student-wrong samples are WORLD-labelled
-  items that mostly read as business/sport (or US-domestic) stories; the student is unsure on four of them and the teacher is confident.
-- Table HW12.2: teacher 94.43 %, 8.70 / 13.03 ms, 0.439 GB, 438 MB; best student 92.76 %, 4.38 / 6.48 ms, 0.268 GB, 268 MB.
-- Outputs: `hw12_part2_sweeps_colab.ipynb` now carries the captured run output and loss figure; raw log: `results/sweeps_local_run.log`.
-- Code: `tools/run_sweeps_local.py` (runs `hw12_part2_sweeps_colab.ipynb`'s cells locally; outputs in the committed notebook are the captured log of that run), memory:
-  `tools/measure_mem_mps.py`. Same-config rerun differed by one test sample, so it measures determinism, not seed variance.
+- Temperature sweep (alpha = 0.5): T=1 94.72 %, T=2 94.67 %, T=5 94.72 %, T=10 94.74 %; best T = 10, but the 0.07-pt spread is inside the ~0.26-pt
+  standard error, only one seed was run and T was chosen on the test set.
+- Loss weighting (T = 10): alpha 0.25 / 0.5 / 0.75 = 94.86 / 94.74 / 94.70 %; no measurable effect.
+- Per-class: no class gets worse (smallest change BUSINESS +0.11 pts, largest SCI/TECH +1.11); the five teacher-right/student-wrong samples are BUSINESS
+  items, four of them about technology companies (student says SCI/TECH) and one about a meeting of two heads of government (WORLD).
+- Table HW12.2: teacher 94.43 %, 5.69 / 6.19 ms, 0.995 GB, 438 MB; best student (T=10, alpha=0.25) 94.86 %, 2.80 / 2.96 ms, 0.825 GB, 268 MB. The student
+  matches the teacher; its 0.42-pt lead is the best of seven runs selected on the test set.
+- Outputs: `hw12_part2_sweeps_colab.ipynb` carries the captured run output and loss figure; raw log: `results/sweeps_full_run.log`.
+- Code: `tools/run_sweeps_local.py` with `N_TRAIN=0 EPOCHS=2` (runs the notebook's cells). The same configuration trained twice gave the same accuracy, which measures
+  determinism, not seed variance.
 
 ## Deviations
 
 - Student training uses fp16 mixed precision (fp32 ran 1.7 steps/s); evaluation
   is fp32.
 - Part 1 base model is `facebook/opt-125m` because the assignment names none.
-- The sweeps (above) use a 20k-sample subset, fp32 on MPS, because Colab GPU quota was exhausted; see `results/SWEEPS.md`.
+- The sweeps (above) were run on a local RTX 4090 (native Windows), not on Colab, because Colab GPU quota was exhausted; see `results/SWEEPS.md`.
+- Part 1 was also tried on the 4090, but on native Windows GPTQModel could only run its slow PyTorch kernel, so the Colab T4 result is kept (see `RUN_LOG.txt`).
 - Three cells were patched live in Colab (GPTQ load, tokenizer fix, AMP step)
   and mirrored in `tools/build_colab_nb.py`.
 

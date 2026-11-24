@@ -34,3 +34,9 @@ output (read from the page) into `results/`; the notebook cells themselves are t
 - An MPS memory column that read the allocator pool (identical for both models) was caught on review, discarded and re-measured.
 - The analysis text (best T, per-class explanation, comparison) was written from the printed outputs; the explanations for why T did not help and
   why the student fails on WORLD items are labelled as untested hypotheses. All numbers come from executed runs.
+
+## Sweeps rerun addendum (2026-11-24)
+
+- Claude Code reran the sweeps with the full training set on the author's RTX 4090 (Windows), checked the runner on a small slice first, and regenerated the tables and
+  text in `results/SWEEPS.md`, `README.md`, `METRICS.md` and `RUN_LOG.txt` from the new CSV files. The 20k-sample results were moved to `results/reduced_budget_20k/`.
+- It also tried Part 1 on that machine. Only GPTQModel's slow PyTorch kernel could run there, so the author compared old and new results and decided to keep the Colab T4 numbers.

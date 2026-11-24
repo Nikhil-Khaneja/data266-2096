@@ -1,3 +1,3 @@
-model,accuracy,p50_latency_ms,p95_latency_ms,peak_memory_gb,size_on_disk_mb,params_M
-Teacher BERT-base,0.9443,8.702,13.026,0.439,437.965,109.485
-Best distilled student (DistilBERT T=1 alpha=0.5; 20k-sample budget),0.9276,4.380,6.476,0.268,267.839,66.957
+config,accuracy,p50_ms,p95_ms,peak_mem_gb,size_mb,test_set_s,params_M
+Teacher (BERT-base),0.9443421052631579,5.689800134859979,6.193010008428246,0.995091968,437.9648,2.0971127992961556,109.485316
+"Best distilled student (DistilBERT, T=10, alpha=0.25)",0.9485526315789473,2.797749941237271,2.956469892524181,0.8249728,267.83872,1.0506011985708028,66.956548

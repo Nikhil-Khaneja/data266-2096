@@ -42,3 +42,16 @@ Peak memory re-measured per model in a fresh process (tools/measure_mem_mps.py):
 (an in-notebook measurement that gave 2.156 GB for both was discarded).
 
 Note: table_hw11_1.csv / table_hw11_2.csv (names copied from the assignment text) were renamed to table_hw12_1.csv / table_hw12_2.csv after the run; the notebook/builder labels were updated the same way.
+
+--- Sweeps rerun, full data (2026-11-24) --- supersedes the 20k MPS sweeps above, whose outputs are now in results/reduced_budget_20k/
+Hardware: NVIDIA GeForce RTX 4090 (24 GB), native Windows 11; Python 3.13.18, torch 2.15.0+cu132, transformers 5.24.0, datasets 5.2.0
+Command: N_TRAIN=0 EPOCHS=2 python tools/run_sweeps_local.py (script unchanged), SEED=2096; old sweep_results.json and train logs were removed first
+  so that 20k rows could not mix into the new tables. Training fp16 AMP, evaluation fp32. Log: results/sweeps_full_run.log (local paths shortened).
+Teacher logits for 120,000 samples in 34 s, agreement with labels 0.9895; teacher test acc 0.9443. Seven runs, 14.5 min of training in total.
+T sweep (alpha=0.5): T1 0.9472, T2 0.9467, T5 0.9472, T10 0.9474 -> best T=10 (tie-break, spread 0.07 pts)
+alpha sweep (T=10): 0.25 0.9486, 0.5 0.9474, 0.75 0.9470; same config twice 0.9474 vs 0.9474
+
+Part 1 attempt on the same RTX 4090 (NOT used; the Colab T4 result is kept): on native Windows GPTQModel 7.12.2 auto-selected TritonV2Linear, which failed
+because Triton has no Windows wheel; Marlin is Linux-only and ExLlamaV2 needs a compiler toolchain. Forced BACKEND.GPTQ_TORCH (TorchLinear, 72 modules), with a local
+stand-in for pypcre (no Windows wheel). fp16 / GPTQ: perplexity 27.656 / 30.712, generate p50 401 / 1718 ms, p95 467 / 1799 ms, peak 1413 / 1156 MB, disk 250.5 / 125.1 MB.
+The 4.29x slowdown reflects that fallback kernel, so it is not reported as a GPTQ result for this GPU.

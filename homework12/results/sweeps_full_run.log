@@ -1,0 +1,415 @@
+
+===== cell 0 =====
+SID4=2096 SEED=2096 SLICE=96 HP_ID=2 CLS_A=6 CLS_B=9  (only SEED is used)
+python 3.13.18 | torch 2.15.0+cu132 | transformers 5.24.0 | datasets 5.2.0 | device cuda
+gpu NVIDIA GeForce RTX 4090 25.8 GB
+{'MAX_LEN': 128, 'BATCH': 64, 'EPOCHS': 2, 'LR': 5e-05, 'ALPHA': 0.5}
+
+===== cell 1 =====
+TEACHER_DIR: homework12/teacher_model ['config.json', 'model.safetensors', 'special_tokens_map.json', 'tokenizer.json', 'tokenizer_config.json', 'vocab.txt']
+
+===== cell 2 =====
+DatasetDict({
+    train: Dataset({
+        features: ['text', 'label'],
+        num_rows: 120000
+    })
+    test: Dataset({
+        features: ['text', 'label'],
+        num_rows: 7600
+    })
+})
+[30000 30000 30000 30000] [1900 1900 1900 1900]
+same vocab teacher/student: True
+
+===== cell 3 =====
+tokenized in 8.8s | mean len train 52.8, max 128
+
+===== cell 4 =====
+teacher params: 109.485316 M | labels: {0: 'WORLD', 1: 'SPORTS', 2: 'BUSINESS', 3: 'SCI/TECH'}
+extracted teacher logits in 34s
+logits shape: (120000, 4)
+teacher accuracy on the train set (agreement with true labels): 0.9895
+example teacher softmax T=1 : [0.001 0.    0.998 0.001]
+example teacher softmax T=4 : [0.127 0.051 0.711 0.111]
+
+===== cell 5 =====
+{
+ "model": "teacher (BERT-base)",
+ "accuracy": 0.9443421052631579,
+ "macro_f1": 0.944391891022192,
+ "test_set_seconds": 2.0796297010965645,
+ "ms_per_sample_batched": 0.27363548698639006,
+ "b1_latency_p50_ms": 5.562399979680777,
+ "b1_latency_p95_ms": 5.805659969337285,
+ "params_M": 109.485316,
+ "size_mb": 437.9648
+}
+
+===== cell 6 =====
+loss sanity checks passed
+
+===== cell 7 =====
+
+===== cell 8 =====
+
+===== cell 9 =====
+[T1_a0.5] ep 1 step 100/3750 loss 0.9647 ce 0.9758 kl 0.9537 (4s)
+[T1_a0.5] ep 1 step 200/3750 loss 0.3036 ce 0.3151 kl 0.2921 (7s)
+[T1_a0.5] ep 1 step 300/3750 loss 0.2681 ce 0.2817 kl 0.2544 (10s)
+[T1_a0.5] ep 1 step 400/3750 loss 0.2441 ce 0.2569 kl 0.2313 (14s)
+[T1_a0.5] ep 1 step 500/3750 loss 0.2192 ce 0.2338 kl 0.2046 (17s)
+[T1_a0.5] ep 1 step 600/3750 loss 0.2086 ce 0.2211 kl 0.1961 (20s)
+[T1_a0.5] ep 1 step 700/3750 loss 0.2007 ce 0.2181 kl 0.1832 (24s)
+[T1_a0.5] ep 1 step 800/3750 loss 0.1949 ce 0.2074 kl 0.1823 (27s)
+[T1_a0.5] ep 1 step 900/3750 loss 0.1977 ce 0.2123 kl 0.1831 (30s)
+[T1_a0.5] ep 1 step 1000/3750 loss 0.1870 ce 0.2035 kl 0.1704 (33s)
+[T1_a0.5] ep 1 step 1100/3750 loss 0.1752 ce 0.1896 kl 0.1607 (37s)
+[T1_a0.5] ep 1 step 1200/3750 loss 0.1651 ce 0.1799 kl 0.1503 (40s)
+[T1_a0.5] ep 1 step 1300/3750 loss 0.1634 ce 0.1790 kl 0.1479 (43s)
+[T1_a0.5] ep 1 step 1400/3750 loss 0.1692 ce 0.1866 kl 0.1518 (47s)
+[T1_a0.5] ep 1 step 1500/3750 loss 0.1590 ce 0.1755 kl 0.1424 (50s)
+[T1_a0.5] ep 1 step 1600/3750 loss 0.1536 ce 0.1654 kl 0.1417 (53s)
+[T1_a0.5] ep 1 step 1700/3750 loss 0.1645 ce 0.1814 kl 0.1475 (56s)
+[T1_a0.5] ep 1 step 1800/3750 loss 0.1642 ce 0.1823 kl 0.1461 (60s)
+[T1_a0.5] === epoch 1 test accuracy 0.9430
+[T1_a0.5] ep 2 step 1900/3750 loss 0.1142 ce 0.1275 kl 0.1010 (64s)
+[T1_a0.5] ep 2 step 2000/3750 loss 0.1065 ce 0.1202 kl 0.0928 (67s)
+[T1_a0.5] ep 2 step 2100/3750 loss 0.1026 ce 0.1177 kl 0.0876 (71s)
+[T1_a0.5] ep 2 step 2200/3750 loss 0.1092 ce 0.1254 kl 0.0931 (74s)
+[T1_a0.5] ep 2 step 2300/3750 loss 0.1085 ce 0.1271 kl 0.0900 (77s)
+[T1_a0.5] ep 2 step 2400/3750 loss 0.1067 ce 0.1233 kl 0.0902 (80s)
+[T1_a0.5] ep 2 step 2500/3750 loss 0.1119 ce 0.1273 kl 0.0966 (83s)
+[T1_a0.5] ep 2 step 2600/3750 loss 0.0997 ce 0.1152 kl 0.0843 (87s)
+[T1_a0.5] ep 2 step 2700/3750 loss 0.1027 ce 0.1195 kl 0.0859 (90s)
+[T1_a0.5] ep 2 step 2800/3750 loss 0.1031 ce 0.1165 kl 0.0897 (93s)
+[T1_a0.5] ep 2 step 2900/3750 loss 0.1082 ce 0.1270 kl 0.0895 (96s)
+[T1_a0.5] ep 2 step 3000/3750 loss 0.0984 ce 0.1151 kl 0.0818 (100s)
+[T1_a0.5] ep 2 step 3100/3750 loss 0.0999 ce 0.1130 kl 0.0868 (103s)
+[T1_a0.5] ep 2 step 3200/3750 loss 0.1020 ce 0.1160 kl 0.0879 (106s)
+[T1_a0.5] ep 2 step 3300/3750 loss 0.0918 ce 0.1061 kl 0.0775 (109s)
+[T1_a0.5] ep 2 step 3400/3750 loss 0.0998 ce 0.1159 kl 0.0837 (113s)
+[T1_a0.5] ep 2 step 3500/3750 loss 0.0921 ce 0.1062 kl 0.0781 (116s)
+[T1_a0.5] ep 2 step 3600/3750 loss 0.0991 ce 0.1144 kl 0.0839 (119s)
+[T1_a0.5] ep 2 step 3700/3750 loss 0.0922 ce 0.1109 kl 0.0735 (122s)
+[T1_a0.5] === epoch 2 test accuracy 0.9472
+T1_a0.5: T=1.0 alpha=0.5 -> test accuracy 0.9472 (epochs [0.9430263157894737, 0.9472368421052632]) in 2.1 min
+
+===== cell 10 =====
+[T2_a0.5] ep 1 step 100/3750 loss 2.2931 ce 0.9768 kl 3.6095 (3s)
+[T2_a0.5] ep 1 step 200/3750 loss 0.7053 ce 0.3359 kl 1.0748 (6s)
+[T2_a0.5] ep 1 step 300/3750 loss 0.5551 ce 0.3278 kl 0.7825 (10s)
+[T2_a0.5] ep 1 step 400/3750 loss 0.4997 ce 0.3041 kl 0.6954 (13s)
+[T2_a0.5] ep 1 step 500/3750 loss 0.4247 ce 0.2690 kl 0.5804 (16s)
+[T2_a0.5] ep 1 step 600/3750 loss 0.4161 ce 0.2582 kl 0.5739 (19s)
+[T2_a0.5] ep 1 step 700/3750 loss 0.3779 ce 0.2495 kl 0.5064 (23s)
+[T2_a0.5] ep 1 step 800/3750 loss 0.3696 ce 0.2311 kl 0.5082 (26s)
+[T2_a0.5] ep 1 step 900/3750 loss 0.3786 ce 0.2416 kl 0.5155 (29s)
+[T2_a0.5] ep 1 step 1000/3750 loss 0.3630 ce 0.2404 kl 0.4855 (32s)
+[T2_a0.5] ep 1 step 1100/3750 loss 0.3291 ce 0.2147 kl 0.4434 (35s)
+[T2_a0.5] ep 1 step 1200/3750 loss 0.3131 ce 0.2085 kl 0.4178 (39s)
+[T2_a0.5] ep 1 step 1300/3750 loss 0.2984 ce 0.2014 kl 0.3953 (42s)
+[T2_a0.5] ep 1 step 1400/3750 loss 0.3210 ce 0.2170 kl 0.4249 (45s)
+[T2_a0.5] ep 1 step 1500/3750 loss 0.2955 ce 0.1972 kl 0.3938 (48s)
+[T2_a0.5] ep 1 step 1600/3750 loss 0.2818 ce 0.1846 kl 0.3789 (52s)
+[T2_a0.5] ep 1 step 1700/3750 loss 0.3125 ce 0.2123 kl 0.4127 (55s)
+[T2_a0.5] ep 1 step 1800/3750 loss 0.3012 ce 0.2066 kl 0.3957 (58s)
+[T2_a0.5] === epoch 1 test accuracy 0.9430
+[T2_a0.5] ep 2 step 1900/3750 loss 0.2032 ce 0.1381 kl 0.2682 (63s)
+[T2_a0.5] ep 2 step 2000/3750 loss 0.1917 ce 0.1381 kl 0.2453 (66s)
+[T2_a0.5] ep 2 step 2100/3750 loss 0.1850 ce 0.1329 kl 0.2371 (69s)
+[T2_a0.5] ep 2 step 2200/3750 loss 0.1969 ce 0.1471 kl 0.2468 (72s)
+[T2_a0.5] ep 2 step 2300/3750 loss 0.1943 ce 0.1447 kl 0.2439 (76s)
+[T2_a0.5] ep 2 step 2400/3750 loss 0.1911 ce 0.1441 kl 0.2381 (79s)
+[T2_a0.5] ep 2 step 2500/3750 loss 0.1991 ce 0.1437 kl 0.2546 (82s)
+[T2_a0.5] ep 2 step 2600/3750 loss 0.1821 ce 0.1346 kl 0.2295 (85s)
+[T2_a0.5] ep 2 step 2700/3750 loss 0.1836 ce 0.1394 kl 0.2277 (89s)
+[T2_a0.5] ep 2 step 2800/3750 loss 0.1846 ce 0.1344 kl 0.2348 (92s)
+[T2_a0.5] ep 2 step 2900/3750 loss 0.2036 ce 0.1558 kl 0.2513 (95s)
+[T2_a0.5] ep 2 step 3000/3750 loss 0.1761 ce 0.1332 kl 0.2189 (99s)
+[T2_a0.5] ep 2 step 3100/3750 loss 0.1771 ce 0.1276 kl 0.2267 (102s)
+[T2_a0.5] ep 2 step 3200/3750 loss 0.1817 ce 0.1345 kl 0.2289 (105s)
+[T2_a0.5] ep 2 step 3300/3750 loss 0.1663 ce 0.1209 kl 0.2116 (108s)
+[T2_a0.5] ep 2 step 3400/3750 loss 0.1759 ce 0.1367 kl 0.2150 (112s)
+[T2_a0.5] ep 2 step 3500/3750 loss 0.1624 ce 0.1222 kl 0.2027 (115s)
+[T2_a0.5] ep 2 step 3600/3750 loss 0.1724 ce 0.1319 kl 0.2130 (118s)
+[T2_a0.5] ep 2 step 3700/3750 loss 0.1632 ce 0.1306 kl 0.1959 (121s)
+[T2_a0.5] === epoch 2 test accuracy 0.9467
+T2_a0.5: T=2.0 alpha=0.5 -> test accuracy 0.9467 (epochs [0.9430263157894737, 0.9467105263157894]) in 2.1 min
+
+===== cell 11 =====
+[T5_a0.5] ep 1 step 100/3750 loss 4.3679 ce 0.9815 kl 7.7542 (3s)
+[T5_a0.5] ep 1 step 200/3750 loss 1.2812 ce 0.3766 kl 2.1858 (6s)
+[T5_a0.5] ep 1 step 300/3750 loss 0.8276 ce 0.3962 kl 1.2590 (10s)
+[T5_a0.5] ep 1 step 400/3750 loss 0.7585 ce 0.3579 kl 1.1591 (13s)
+[T5_a0.5] ep 1 step 500/3750 loss 0.6261 ce 0.3060 kl 0.9463 (16s)
+[T5_a0.5] ep 1 step 600/3750 loss 0.6433 ce 0.3018 kl 0.9848 (19s)
+[T5_a0.5] ep 1 step 700/3750 loss 0.5554 ce 0.2813 kl 0.8296 (23s)
+[T5_a0.5] ep 1 step 800/3750 loss 0.5465 ce 0.2682 kl 0.8247 (26s)
+[T5_a0.5] ep 1 step 900/3750 loss 0.5657 ce 0.2815 kl 0.8500 (29s)
+[T5_a0.5] ep 1 step 1000/3750 loss 0.5191 ce 0.2667 kl 0.7715 (32s)
+[T5_a0.5] ep 1 step 1100/3750 loss 0.4703 ce 0.2413 kl 0.6993 (35s)
+[T5_a0.5] ep 1 step 1200/3750 loss 0.4513 ce 0.2358 kl 0.6667 (39s)
+[T5_a0.5] ep 1 step 1300/3750 loss 0.4268 ce 0.2294 kl 0.6241 (42s)
+[T5_a0.5] ep 1 step 1400/3750 loss 0.4579 ce 0.2446 kl 0.6712 (45s)
+[T5_a0.5] ep 1 step 1500/3750 loss 0.4193 ce 0.2194 kl 0.6191 (48s)
+[T5_a0.5] ep 1 step 1600/3750 loss 0.3994 ce 0.2058 kl 0.5929 (52s)
+[T5_a0.5] ep 1 step 1700/3750 loss 0.4372 ce 0.2390 kl 0.6354 (55s)
+[T5_a0.5] ep 1 step 1800/3750 loss 0.4382 ce 0.2378 kl 0.6385 (58s)
+[T5_a0.5] === epoch 1 test accuracy 0.9403
+[T5_a0.5] ep 2 step 1900/3750 loss 0.2964 ce 0.1614 kl 0.4314 (62s)
+[T5_a0.5] ep 2 step 2000/3750 loss 0.2727 ce 0.1529 kl 0.3924 (66s)
+[T5_a0.5] ep 2 step 2100/3750 loss 0.2631 ce 0.1492 kl 0.3770 (69s)
+[T5_a0.5] ep 2 step 2200/3750 loss 0.2772 ce 0.1663 kl 0.3880 (72s)
+[T5_a0.5] ep 2 step 2300/3750 loss 0.2936 ce 0.1716 kl 0.4157 (75s)
+[T5_a0.5] ep 2 step 2400/3750 loss 0.2715 ce 0.1613 kl 0.3818 (79s)
+[T5_a0.5] ep 2 step 2500/3750 loss 0.2820 ce 0.1646 kl 0.3993 (82s)
+[T5_a0.5] ep 2 step 2600/3750 loss 0.2495 ce 0.1446 kl 0.3544 (85s)
+[T5_a0.5] ep 2 step 2700/3750 loss 0.2557 ce 0.1572 kl 0.3543 (89s)
+[T5_a0.5] ep 2 step 2800/3750 loss 0.2695 ce 0.1536 kl 0.3854 (92s)
+[T5_a0.5] ep 2 step 2900/3750 loss 0.2878 ce 0.1726 kl 0.4031 (95s)
+[T5_a0.5] ep 2 step 3000/3750 loss 0.2359 ce 0.1419 kl 0.3299 (98s)
+[T5_a0.5] ep 2 step 3100/3750 loss 0.2651 ce 0.1531 kl 0.3771 (102s)
+[T5_a0.5] ep 2 step 3200/3750 loss 0.2555 ce 0.1500 kl 0.3610 (105s)
+[T5_a0.5] ep 2 step 3300/3750 loss 0.2368 ce 0.1357 kl 0.3379 (108s)
+[T5_a0.5] ep 2 step 3400/3750 loss 0.2570 ce 0.1580 kl 0.3561 (111s)
+[T5_a0.5] ep 2 step 3500/3750 loss 0.2341 ce 0.1379 kl 0.3302 (115s)
+[T5_a0.5] ep 2 step 3600/3750 loss 0.2556 ce 0.1570 kl 0.3542 (118s)
+[T5_a0.5] ep 2 step 3700/3750 loss 0.2313 ce 0.1461 kl 0.3164 (121s)
+[T5_a0.5] === epoch 2 test accuracy 0.9472
+T5_a0.5: T=5.0 alpha=0.5 -> test accuracy 0.9472 (epochs [0.9402631578947368, 0.9472368421052632]) in 2.1 min
+
+===== cell 12 =====
+[T10_a0.5] ep 1 step 100/3750 loss 4.4329 ce 0.9847 kl 7.8811 (3s)
+[T10_a0.5] ep 1 step 200/3750 loss 1.2992 ce 0.3835 kl 2.2149 (6s)
+[T10_a0.5] ep 1 step 300/3750 loss 0.8210 ce 0.4035 kl 1.2385 (10s)
+[T10_a0.5] ep 1 step 400/3750 loss 0.7458 ce 0.3595 kl 1.1321 (13s)
+[T10_a0.5] ep 1 step 500/3750 loss 0.6255 ce 0.3118 kl 0.9391 (16s)
+[T10_a0.5] ep 1 step 600/3750 loss 0.6284 ce 0.2998 kl 0.9569 (20s)
+[T10_a0.5] ep 1 step 700/3750 loss 0.5360 ce 0.2731 kl 0.7989 (23s)
+[T10_a0.5] ep 1 step 800/3750 loss 0.5423 ce 0.2713 kl 0.8132 (26s)
+[T10_a0.5] ep 1 step 900/3750 loss 0.5390 ce 0.2737 kl 0.8042 (29s)
+[T10_a0.5] ep 1 step 1000/3750 loss 0.5031 ce 0.2681 kl 0.7382 (32s)
+[T10_a0.5] ep 1 step 1100/3750 loss 0.4615 ce 0.2427 kl 0.6804 (36s)
+[T10_a0.5] ep 1 step 1200/3750 loss 0.4365 ce 0.2351 kl 0.6378 (39s)
+[T10_a0.5] ep 1 step 1300/3750 loss 0.4214 ce 0.2288 kl 0.6140 (42s)
+[T10_a0.5] ep 1 step 1400/3750 loss 0.4510 ce 0.2484 kl 0.6535 (45s)
+[T10_a0.5] ep 1 step 1500/3750 loss 0.4147 ce 0.2217 kl 0.6076 (49s)
+[T10_a0.5] ep 1 step 1600/3750 loss 0.3941 ce 0.2100 kl 0.5783 (52s)
+[T10_a0.5] ep 1 step 1700/3750 loss 0.4260 ce 0.2425 kl 0.6096 (55s)
+[T10_a0.5] ep 1 step 1800/3750 loss 0.4232 ce 0.2337 kl 0.6127 (58s)
+[T10_a0.5] === epoch 1 test accuracy 0.9441
+[T10_a0.5] ep 2 step 1900/3750 loss 0.2916 ce 0.1629 kl 0.4202 (63s)
+[T10_a0.5] ep 2 step 2000/3750 loss 0.2708 ce 0.1540 kl 0.3876 (66s)
+[T10_a0.5] ep 2 step 2100/3750 loss 0.2616 ce 0.1500 kl 0.3731 (69s)
+[T10_a0.5] ep 2 step 2200/3750 loss 0.2823 ce 0.1721 kl 0.3925 (73s)
+[T10_a0.5] ep 2 step 2300/3750 loss 0.2874 ce 0.1693 kl 0.4056 (76s)
+[T10_a0.5] ep 2 step 2400/3750 loss 0.2717 ce 0.1650 kl 0.3784 (79s)
+[T10_a0.5] ep 2 step 2500/3750 loss 0.2822 ce 0.1680 kl 0.3964 (82s)
+[T10_a0.5] ep 2 step 2600/3750 loss 0.2441 ce 0.1439 kl 0.3442 (86s)
+[T10_a0.5] ep 2 step 2700/3750 loss 0.2598 ce 0.1602 kl 0.3594 (89s)
+[T10_a0.5] ep 2 step 2800/3750 loss 0.2679 ce 0.1575 kl 0.3783 (92s)
+[T10_a0.5] ep 2 step 2900/3750 loss 0.2859 ce 0.1741 kl 0.3977 (95s)
+[T10_a0.5] ep 2 step 3000/3750 loss 0.2365 ce 0.1450 kl 0.3279 (99s)
+[T10_a0.5] ep 2 step 3100/3750 loss 0.2689 ce 0.1600 kl 0.3779 (102s)
+[T10_a0.5] ep 2 step 3200/3750 loss 0.2576 ce 0.1534 kl 0.3618 (105s)
+[T10_a0.5] ep 2 step 3300/3750 loss 0.2270 ce 0.1318 kl 0.3221 (108s)
+[T10_a0.5] ep 2 step 3400/3750 loss 0.2478 ce 0.1525 kl 0.3430 (112s)
+[T10_a0.5] ep 2 step 3500/3750 loss 0.2340 ce 0.1421 kl 0.3258 (115s)
+[T10_a0.5] ep 2 step 3600/3750 loss 0.2547 ce 0.1593 kl 0.3501 (118s)
+[T10_a0.5] ep 2 step 3700/3750 loss 0.2288 ce 0.1440 kl 0.3136 (121s)
+[T10_a0.5] === epoch 2 test accuracy 0.9474
+T10_a0.5: T=10.0 alpha=0.5 -> test accuracy 0.9474 (epochs [0.944078947368421, 0.9473684210526315]) in 2.1 min
+
+===== cell 13 =====
+   T  accuracy  epoch1  epoch2
+ 1.0    0.9472  0.9430  0.9472
+ 2.0    0.9467  0.9430  0.9467
+ 5.0    0.9472  0.9403  0.9472
+10.0    0.9474  0.9441  0.9474
+best temperature: 10.0 | spread across T: 0.07 pts; binomial SE ~ 0.26 pts
+
+===== cell 14 =====
+[a0.25_T10] ep 1 step 100/3750 loss 6.1544 ce 0.9889 kl 7.8762 (3s)
+[a0.25_T10] ep 1 step 200/3750 loss 1.7068 ce 0.3988 kl 2.1428 (7s)
+[a0.25_T10] ep 1 step 300/3750 loss 1.0254 ce 0.4254 kl 1.2254 (10s)
+[a0.25_T10] ep 1 step 400/3750 loss 0.9354 ce 0.3766 kl 1.1217 (13s)
+[a0.25_T10] ep 1 step 500/3750 loss 0.7847 ce 0.3295 kl 0.9364 (16s)
+[a0.25_T10] ep 1 step 600/3750 loss 0.7868 ce 0.3114 kl 0.9453 (19s)
+[a0.25_T10] ep 1 step 700/3750 loss 0.6697 ce 0.2906 kl 0.7961 (23s)
+[a0.25_T10] ep 1 step 800/3750 loss 0.6817 ce 0.2863 kl 0.8135 (26s)
+[a0.25_T10] ep 1 step 900/3750 loss 0.6844 ce 0.2939 kl 0.8145 (29s)
+[a0.25_T10] ep 1 step 1000/3750 loss 0.6353 ce 0.2827 kl 0.7528 (32s)
+[a0.25_T10] ep 1 step 1100/3750 loss 0.5800 ce 0.2566 kl 0.6878 (36s)
+[a0.25_T10] ep 1 step 1200/3750 loss 0.5286 ce 0.2438 kl 0.6236 (39s)
+[a0.25_T10] ep 1 step 1300/3750 loss 0.5303 ce 0.2458 kl 0.6252 (42s)
+[a0.25_T10] ep 1 step 1400/3750 loss 0.5466 ce 0.2560 kl 0.6435 (45s)
+[a0.25_T10] ep 1 step 1500/3750 loss 0.5145 ce 0.2342 kl 0.6080 (48s)
+[a0.25_T10] ep 1 step 1600/3750 loss 0.4839 ce 0.2207 kl 0.5716 (52s)
+[a0.25_T10] ep 1 step 1700/3750 loss 0.5132 ce 0.2529 kl 0.6000 (55s)
+[a0.25_T10] ep 1 step 1800/3750 loss 0.5276 ce 0.2517 kl 0.6196 (58s)
+[a0.25_T10] === epoch 1 test accuracy 0.9409
+[a0.25_T10] ep 2 step 1900/3750 loss 0.3517 ce 0.1717 kl 0.4117 (63s)
+[a0.25_T10] ep 2 step 2000/3750 loss 0.3276 ce 0.1624 kl 0.3827 (66s)
+[a0.25_T10] ep 2 step 2100/3750 loss 0.3231 ce 0.1644 kl 0.3760 (69s)
+[a0.25_T10] ep 2 step 2200/3750 loss 0.3307 ce 0.1777 kl 0.3817 (72s)
+[a0.25_T10] ep 2 step 2300/3750 loss 0.3488 ce 0.1825 kl 0.4043 (76s)
+[a0.25_T10] ep 2 step 2400/3750 loss 0.3240 ce 0.1717 kl 0.3747 (79s)
+[a0.25_T10] ep 2 step 2500/3750 loss 0.3419 ce 0.1783 kl 0.3964 (82s)
+[a0.25_T10] ep 2 step 2600/3750 loss 0.2937 ce 0.1518 kl 0.3411 (85s)
+[a0.25_T10] ep 2 step 2700/3750 loss 0.3130 ce 0.1713 kl 0.3602 (88s)
+[a0.25_T10] ep 2 step 2800/3750 loss 0.3287 ce 0.1678 kl 0.3823 (92s)
+[a0.25_T10] ep 2 step 2900/3750 loss 0.3489 ce 0.1870 kl 0.4029 (95s)
+[a0.25_T10] ep 2 step 3000/3750 loss 0.2856 ce 0.1562 kl 0.3287 (98s)
+[a0.25_T10] ep 2 step 3100/3750 loss 0.3154 ce 0.1626 kl 0.3663 (101s)
+[a0.25_T10] ep 2 step 3200/3750 loss 0.3120 ce 0.1671 kl 0.3603 (105s)
+[a0.25_T10] ep 2 step 3300/3750 loss 0.2854 ce 0.1452 kl 0.3322 (108s)
+[a0.25_T10] ep 2 step 3400/3750 loss 0.3021 ce 0.1645 kl 0.3480 (111s)
+[a0.25_T10] ep 2 step 3500/3750 loss 0.2829 ce 0.1503 kl 0.3271 (114s)
+[a0.25_T10] ep 2 step 3600/3750 loss 0.3151 ce 0.1730 kl 0.3625 (118s)
+[a0.25_T10] ep 2 step 3700/3750 loss 0.2781 ce 0.1577 kl 0.3182 (121s)
+[a0.25_T10] === epoch 2 test accuracy 0.9486
+a0.25_T10: T=10.0 alpha=0.25 -> test accuracy 0.9486 (epochs [0.940921052631579, 0.9485526315789473]) in 2.1 min
+
+===== cell 15 =====
+[a0.5_T10] ep 1 step 100/3750 loss 4.4329 ce 0.9847 kl 7.8811 (3s)
+[a0.5_T10] ep 1 step 200/3750 loss 1.2992 ce 0.3835 kl 2.2149 (7s)
+[a0.5_T10] ep 1 step 300/3750 loss 0.8210 ce 0.4035 kl 1.2385 (10s)
+[a0.5_T10] ep 1 step 400/3750 loss 0.7458 ce 0.3595 kl 1.1321 (13s)
+[a0.5_T10] ep 1 step 500/3750 loss 0.6255 ce 0.3118 kl 0.9391 (16s)
+[a0.5_T10] ep 1 step 600/3750 loss 0.6284 ce 0.2998 kl 0.9569 (20s)
+[a0.5_T10] ep 1 step 700/3750 loss 0.5360 ce 0.2731 kl 0.7989 (23s)
+[a0.5_T10] ep 1 step 800/3750 loss 0.5423 ce 0.2713 kl 0.8132 (26s)
+[a0.5_T10] ep 1 step 900/3750 loss 0.5390 ce 0.2737 kl 0.8042 (29s)
+[a0.5_T10] ep 1 step 1000/3750 loss 0.5031 ce 0.2681 kl 0.7382 (32s)
+[a0.5_T10] ep 1 step 1100/3750 loss 0.4615 ce 0.2427 kl 0.6804 (36s)
+[a0.5_T10] ep 1 step 1200/3750 loss 0.4365 ce 0.2351 kl 0.6378 (39s)
+[a0.5_T10] ep 1 step 1300/3750 loss 0.4214 ce 0.2288 kl 0.6140 (42s)
+[a0.5_T10] ep 1 step 1400/3750 loss 0.4510 ce 0.2484 kl 0.6535 (45s)
+[a0.5_T10] ep 1 step 1500/3750 loss 0.4147 ce 0.2217 kl 0.6076 (49s)
+[a0.5_T10] ep 1 step 1600/3750 loss 0.3941 ce 0.2100 kl 0.5783 (52s)
+[a0.5_T10] ep 1 step 1700/3750 loss 0.4260 ce 0.2425 kl 0.6096 (55s)
+[a0.5_T10] ep 1 step 1800/3750 loss 0.4232 ce 0.2337 kl 0.6127 (58s)
+[a0.5_T10] === epoch 1 test accuracy 0.9441
+[a0.5_T10] ep 2 step 1900/3750 loss 0.2916 ce 0.1629 kl 0.4202 (63s)
+[a0.5_T10] ep 2 step 2000/3750 loss 0.2708 ce 0.1540 kl 0.3876 (66s)
+[a0.5_T10] ep 2 step 2100/3750 loss 0.2616 ce 0.1500 kl 0.3731 (69s)
+[a0.5_T10] ep 2 step 2200/3750 loss 0.2823 ce 0.1721 kl 0.3925 (72s)
+[a0.5_T10] ep 2 step 2300/3750 loss 0.2874 ce 0.1693 kl 0.4056 (76s)
+[a0.5_T10] ep 2 step 2400/3750 loss 0.2717 ce 0.1650 kl 0.3784 (79s)
+[a0.5_T10] ep 2 step 2500/3750 loss 0.2822 ce 0.1680 kl 0.3964 (82s)
+[a0.5_T10] ep 2 step 2600/3750 loss 0.2441 ce 0.1439 kl 0.3442 (85s)
+[a0.5_T10] ep 2 step 2700/3750 loss 0.2598 ce 0.1602 kl 0.3594 (88s)
+[a0.5_T10] ep 2 step 2800/3750 loss 0.2679 ce 0.1575 kl 0.3783 (92s)
+[a0.5_T10] ep 2 step 2900/3750 loss 0.2859 ce 0.1741 kl 0.3977 (95s)
+[a0.5_T10] ep 2 step 3000/3750 loss 0.2365 ce 0.1450 kl 0.3279 (98s)
+[a0.5_T10] ep 2 step 3100/3750 loss 0.2689 ce 0.1600 kl 0.3779 (102s)
+[a0.5_T10] ep 2 step 3200/3750 loss 0.2576 ce 0.1534 kl 0.3618 (105s)
+[a0.5_T10] ep 2 step 3300/3750 loss 0.2270 ce 0.1318 kl 0.3221 (108s)
+[a0.5_T10] ep 2 step 3400/3750 loss 0.2478 ce 0.1525 kl 0.3430 (111s)
+[a0.5_T10] ep 2 step 3500/3750 loss 0.2340 ce 0.1421 kl 0.3258 (115s)
+[a0.5_T10] ep 2 step 3600/3750 loss 0.2547 ce 0.1593 kl 0.3501 (118s)
+[a0.5_T10] ep 2 step 3700/3750 loss 0.2288 ce 0.1440 kl 0.3136 (121s)
+[a0.5_T10] === epoch 2 test accuracy 0.9474
+a0.5_T10: T=10.0 alpha=0.5 -> test accuracy 0.9474 (epochs [0.944078947368421, 0.9473684210526315]) in 2.1 min
+
+===== cell 16 =====
+[a0.75_T10] ep 1 step 100/3750 loss 2.7125 ce 0.9797 kl 7.9109 (3s)
+[a0.75_T10] ep 1 step 200/3750 loss 0.8696 ce 0.3491 kl 2.4313 (7s)
+[a0.75_T10] ep 1 step 300/3750 loss 0.6008 ce 0.3566 kl 1.3333 (10s)
+[a0.75_T10] ep 1 step 400/3750 loss 0.5425 ce 0.3296 kl 1.1810 (13s)
+[a0.75_T10] ep 1 step 500/3750 loss 0.4583 ce 0.2839 kl 0.9814 (16s)
+[a0.75_T10] ep 1 step 600/3750 loss 0.4570 ce 0.2793 kl 0.9899 (20s)
+[a0.75_T10] ep 1 step 700/3750 loss 0.4009 ce 0.2566 kl 0.8338 (23s)
+[a0.75_T10] ep 1 step 800/3750 loss 0.3940 ce 0.2450 kl 0.8409 (26s)
+[a0.75_T10] ep 1 step 900/3750 loss 0.4083 ce 0.2568 kl 0.8629 (29s)
+[a0.75_T10] ep 1 step 1000/3750 loss 0.3871 ce 0.2506 kl 0.7966 (32s)
+[a0.75_T10] ep 1 step 1100/3750 loss 0.3442 ce 0.2222 kl 0.7104 (36s)
+[a0.75_T10] ep 1 step 1200/3750 loss 0.3283 ce 0.2148 kl 0.6688 (39s)
+[a0.75_T10] ep 1 step 1300/3750 loss 0.3162 ce 0.2098 kl 0.6354 (42s)
+[a0.75_T10] ep 1 step 1400/3750 loss 0.3433 ce 0.2283 kl 0.6885 (45s)
+[a0.75_T10] ep 1 step 1500/3750 loss 0.3092 ce 0.2004 kl 0.6355 (49s)
+[a0.75_T10] ep 1 step 1600/3750 loss 0.2932 ce 0.1897 kl 0.6039 (52s)
+[a0.75_T10] ep 1 step 1700/3750 loss 0.3269 ce 0.2213 kl 0.6437 (55s)
+[a0.75_T10] ep 1 step 1800/3750 loss 0.3281 ce 0.2202 kl 0.6516 (58s)
+[a0.75_T10] === epoch 1 test accuracy 0.9441
+[a0.75_T10] ep 2 step 1900/3750 loss 0.2121 ce 0.1363 kl 0.4394 (63s)
+[a0.75_T10] ep 2 step 2000/3750 loss 0.2083 ce 0.1405 kl 0.4117 (66s)
+[a0.75_T10] ep 2 step 2100/3750 loss 0.2026 ce 0.1378 kl 0.3973 (69s)
+[a0.75_T10] ep 2 step 2200/3750 loss 0.2167 ce 0.1529 kl 0.4082 (72s)
+[a0.75_T10] ep 2 step 2300/3750 loss 0.2161 ce 0.1496 kl 0.4154 (76s)
+[a0.75_T10] ep 2 step 2400/3750 loss 0.2119 ce 0.1508 kl 0.3950 (79s)
+[a0.75_T10] ep 2 step 2500/3750 loss 0.2186 ce 0.1511 kl 0.4213 (82s)
+[a0.75_T10] ep 2 step 2600/3750 loss 0.1913 ce 0.1324 kl 0.3680 (85s)
+[a0.75_T10] ep 2 step 2700/3750 loss 0.2062 ce 0.1487 kl 0.3786 (89s)
+[a0.75_T10] ep 2 step 2800/3750 loss 0.2010 ce 0.1401 kl 0.3837 (92s)
+[a0.75_T10] ep 2 step 2900/3750 loss 0.2201 ce 0.1578 kl 0.4070 (95s)
+[a0.75_T10] ep 2 step 3000/3750 loss 0.1875 ce 0.1328 kl 0.3516 (98s)
+[a0.75_T10] ep 2 step 3100/3750 loss 0.1981 ce 0.1380 kl 0.3786 (102s)
+[a0.75_T10] ep 2 step 3200/3750 loss 0.1981 ce 0.1387 kl 0.3765 (105s)
+[a0.75_T10] ep 2 step 3300/3750 loss 0.1785 ce 0.1235 kl 0.3435 (108s)
+[a0.75_T10] ep 2 step 3400/3750 loss 0.1974 ce 0.1425 kl 0.3623 (111s)
+[a0.75_T10] ep 2 step 3500/3750 loss 0.1776 ce 0.1229 kl 0.3416 (115s)
+[a0.75_T10] ep 2 step 3600/3750 loss 0.1902 ce 0.1367 kl 0.3509 (118s)
+[a0.75_T10] ep 2 step 3700/3750 loss 0.1776 ce 0.1277 kl 0.3273 (121s)
+[a0.75_T10] === epoch 2 test accuracy 0.9470
+a0.75_T10: T=10.0 alpha=0.75 -> test accuracy 0.9470 (epochs [0.944078947368421, 0.9469736842105263]) in 2.1 min
+
+===== cell 17 =====
+T = 10.0
+ alpha  accuracy  epoch1  epoch2
+  0.25    0.9486  0.9409  0.9486
+  0.50    0.9474  0.9441  0.9474
+  0.75    0.9470  0.9441  0.9470
+same config (T=10.0, alpha=0.5) trained twice: 0.9474 vs 0.9474 -> run-to-run difference 0.00 pts
+
+===== cell 18 =====
+
+===== cell 19 =====
+best distilled student: a0.25_T10 {'group': 'alpha-sweep', 'T': 10.0, 'alpha': 0.25, 'test_acc': 0.9485526315789473, 'epoch_acc': [0.940921052631579, 0.9485526315789473], 'train_minutes': 2.060318330923716, 'final_loss': 0.27806619569659236}
+
+===== cell 20 =====
+  class_    n  teacher_acc  student_acc  delta_pts  teacher_right_student_wrong  student_right_teacher_wrong
+   WORLD 1900       0.9489       0.9516     0.2632                           19                           24
+  SPORTS 1900       0.9884       0.9905     0.2105                            2                            6
+BUSINESS 1900       0.9137       0.9147     0.1053                           39                           41
+SCI/TECH 1900       0.9263       0.9374     1.1053                           26                           47
+class that degrades most: BUSINESS (+0.11 pts)
+teacher confusion:
+ [[1803   10   50   37]
+ [   9 1878    6    7]
+ [  33    6 1736  125]
+ [  28    9  103 1760]]
+student confusion:
+ [[1808    8   47   37]
+ [   8 1882    3    7]
+ [  26    6 1738  130]
+ [  28    7   84 1781]]
+
+===== cell 21 =====
+39 test samples of class BUSINESS where teacher is right and student is wrong
+--- test #7051 | true=BUSINESS | teacher=BUSINESS (0.93) | student=SCI/TECH (0.98)
+    Amazon #39;s UK DVD Rentals Might Presage War with Netflix Analysts said Amazon #39;s launch of the DVD rental service in the UK might be to test its approach and streamline the logistically difficult process of handling DVDs through the mail.
+--- test #7413 | true=BUSINESS | teacher=BUSINESS (0.99) | student=WORLD (0.97)
+    Bush Pledges Strong-Dollar Policy President Bush meets with Italian Prime Minister Silvio Berlusconi in the Oval Office of the White House, Wednesday, Dec. 15, 2004, in Washington.
+--- test #7241 | true=BUSINESS | teacher=BUSINESS (0.57) | student=SCI/TECH (0.53)
+    Software revenue pushes up Oracle #39;s Q2 earnings Oracle Corp. reported second-quarter 2005 earnings that beat analyst expectations on Monday, thanks to new software revenue and continued gains from license updates and product support.
+--- test #110 | true=BUSINESS | teacher=BUSINESS (0.97) | student=SCI/TECH (0.99)
+    Yahoo! Ups Ante for Small Businesses Web giant Yahoo! is gambling that price cuts on its domain name registration and Web hosting products will make it more competitive with discounters in the space -- which means that small businesses looking to move online get a sweeter deal through ...
+--- test #1124 | true=BUSINESS | teacher=BUSINESS (0.93) | student=SCI/TECH (0.94)
+    Judge: Geico can sue Google, Overture over ads A federal judge in Virginia has ruled that a trademark infringement suit filed by the Government Employees Insurance Co. (GEICO) against Internet search giants Google Inc. and Overture Services Inc. can proceed.
+
+token length of the 5 examples: [55, 42, 45, 59, 52] | mean over all test: 52.5 | mean over all teacher-right/student-wrong: 47.5
+
+student's wrong label on ALL teacher-right/student-wrong samples:
+ BUSINESS -> SCI/TECH    31
+SCI/TECH -> BUSINESS    17
+WORLD -> BUSINESS        9
+SCI/TECH -> WORLD        8
+WORLD -> SCI/TECH        8
+BUSINESS -> WORLD        6
+BUSINESS -> SPORTS       2
+WORLD -> SPORTS          2
+SPORTS -> WORLD          1
+SPORTS -> SCI/TECH       1
+SCI/TECH -> SPORTS       1

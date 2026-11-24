@@ -1,26 +1,26 @@
-74 test samples of class WORLD where teacher is right and student is wrong
---- test #6965 | true=WORLD | teacher=WORLD (1.00) | student=BUSINESS (0.56)
-    Justices hear cases on shipping wine (USATODAY.com) USATODAY.com - States that block direct shipments of wine to consumers from out-of-state wineries faced skeptical comments from Supreme Court justices on Tuesday.
---- test #7238 | true=WORLD | teacher=WORLD (1.00) | student=SPORTS (0.96)
-    Bangladesh boss slams detractors Bangladesh's coach says they still deserve Test status after their 30th defeat, to India.
---- test #7344 | true=WORLD | teacher=WORLD (0.99) | student=BUSINESS (0.71)
-    Briefly: Israel, Egypt and US trade pact Egypt, Israel and the United States have reached an agreement that allows Egyptian industry to sell products using Israeli parts duty free in America.
---- test #295 | true=WORLD | teacher=WORLD (1.00) | student=BUSINESS (0.41)
-    Producer sues for Rings profits Hollywood producer Saul Zaentz sues the producers of The Lord of the Rings for \$20m in royalties.
---- test #1149 | true=WORLD | teacher=WORLD (0.92) | student=BUSINESS (0.73)
-    Alert shuts Los Angeles airport Parts of Los Angeles international airport are temporarily closed down amid reports of a security breach.
+39 test samples of class BUSINESS where teacher is right and student is wrong
+--- test #7051 | true=BUSINESS | teacher=BUSINESS (0.93) | student=SCI/TECH (0.98)
+    Amazon #39;s UK DVD Rentals Might Presage War with Netflix Analysts said Amazon #39;s launch of the DVD rental service in the UK might be to test its approach and streamline the logistically difficult process of handling DVDs through the mail.
+--- test #7413 | true=BUSINESS | teacher=BUSINESS (0.99) | student=WORLD (0.97)
+    Bush Pledges Strong-Dollar Policy President Bush meets with Italian Prime Minister Silvio Berlusconi in the Oval Office of the White House, Wednesday, Dec. 15, 2004, in Washington.
+--- test #7241 | true=BUSINESS | teacher=BUSINESS (0.57) | student=SCI/TECH (0.53)
+    Software revenue pushes up Oracle #39;s Q2 earnings Oracle Corp. reported second-quarter 2005 earnings that beat analyst expectations on Monday, thanks to new software revenue and continued gains from license updates and product support.
+--- test #110 | true=BUSINESS | teacher=BUSINESS (0.97) | student=SCI/TECH (0.99)
+    Yahoo! Ups Ante for Small Businesses Web giant Yahoo! is gambling that price cuts on its domain name registration and Web hosting products will make it more competitive with discounters in the space -- which means that small businesses looking to move online get a sweeter deal through ...
+--- test #1124 | true=BUSINESS | teacher=BUSINESS (0.93) | student=SCI/TECH (0.94)
+    Judge: Geico can sue Google, Overture over ads A federal judge in Virginia has ruled that a trademark infringement suit filed by the Government Employees Insurance Co. (GEICO) against Internet search giants Google Inc. and Overture Services Inc. can proceed.
 
-token length of the 5 examples: [48, 26, 37, 32, 25] | mean over all test: 52.5 | mean over all teacher-right/student-wrong: 49.8
+token length of the 5 examples: [55, 42, 45, 59, 52] | mean over all test: 52.5 | mean over all teacher-right/student-wrong: 47.5
 
 student's wrong label on ALL teacher-right/student-wrong samples:
- BUSINESS -> SCI/TECH    71
-SCI/TECH -> BUSINESS    46
-WORLD -> BUSINESS       29
-SCI/TECH -> WORLD       27
-WORLD -> SPORTS         26
-WORLD -> SCI/TECH       19
-BUSINESS -> WORLD       18
-SPORTS -> WORLD          9
-SPORTS -> BUSINESS       7
-SCI/TECH -> SPORTS       5
+ BUSINESS -> SCI/TECH    31
+SCI/TECH -> BUSINESS    17
+WORLD -> BUSINESS        9
+SCI/TECH -> WORLD        8
+WORLD -> SCI/TECH        8
+BUSINESS -> WORLD        6
+BUSINESS -> SPORTS       2
+WORLD -> SPORTS          2
+SPORTS -> WORLD          1
 SPORTS -> SCI/TECH       1
+SCI/TECH -> SPORTS       1

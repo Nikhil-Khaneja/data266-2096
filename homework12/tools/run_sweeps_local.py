@@ -1,9 +1,9 @@
-"""Run the Part 2 sweep notebook locally (Apple MPS) with a reduced training budget, because the Colab T4 quota was exhausted.
+"""Run the Part 2 sweep notebook locally, because the Colab T4 quota was exhausted (CUDA with all data, or Apple MPS with a subset).
 Executes the code cells of hw12_part2_sweeps_colab.ipynb in order with small patches:
   - training subset of N_TRAIN samples (seeded), teacher logits extracted for that subset only
   - MPS-compatible memory measurement (no CUDA peak counter on MPS)
-Usage: N_TRAIN=20000 EPOCHS=2 python tools/run_sweeps_local.py      (what was run for the committed results, Apple MPS)
-       N_TRAIN=0 EPOCHS=2 python tools/run_sweeps_local.py          (full 120k training set; use on a CUDA GPU; keeps the notebook's CUDA memory code)
+Usage: N_TRAIN=20000 EPOCHS=2 python tools/run_sweeps_local.py      (the superseded results in results/reduced_budget_20k/, Apple MPS)
+       N_TRAIN=0 EPOCHS=2 python tools/run_sweeps_local.py          (the committed results: full 120k training set on a CUDA GPU; keeps the notebook's CUDA memory code)
 N_TRAIN=0 means no subsetting. The MPS memory patch below is applied only when CUDA is not available.
 """
 import json, os, sys, matplotlib
