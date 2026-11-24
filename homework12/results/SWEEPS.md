@@ -80,18 +80,22 @@ learned, so it fails when a label is only weakly tied to the topic. Five example
 **Table HW12.1 -- Base LLM vs GPTQ LLM** (facebook/opt-125m, Colab T4, CUDA; measured in the earlier Part 1 run, `results/part1_gptq_summary.csv`).
 Quality metric = Wikitext2 perplexity (lower is better). Latency = batch-1 generation latency per request, ms.
 
-| model | perplexity | p50 latency (ms) | p95 latency (ms) | peak memory (GB) | size on disk (MB) |
-|---|---|---|---|---|---|
-| Base LLM (fp16) | 27.656 | 582.4 | 776.5 | 1.412 | 250.5 |
-| GPTQ LLM (4-bit, g128) | 30.976 | 985.7 | 1369.8 | 1.155 | 125.1 |
+| Configuration | Quality metric (Wikitext2 perplexity, lower is better) | p50 / p95 latency (ms) | Peak memory (GB) | Size on disk (MB) |
+|---|---|---|---|---|
+| Base LLM (opt-125m, fp16) | 27.656 | 582.4 / 776.5 | 1.412 | 250.5 |
+| GPTQ-quantized LLM (4-bit, g128) | 30.976 | 985.7 / 1369.8 | 1.155 | 125.1 |
+
+*Table HW12.1 -- GPTQ comparison on the same LLM/task.* (Assignment text says HW11.1.)
 
 **Table HW12.2 -- Teacher BERT-base vs best distilled student** (this local MPS run; batch-1 forward latency over 200 test samples, ms;
 `results/table_hw12_2.csv`). The student is the T = 1, alpha = 0.5 model trained on the 20k-sample budget.
 
-| model | accuracy | p50 latency (ms) | p95 latency (ms) | peak memory (GB) | size on disk (MB) |
-|---|---|---|---|---|---|
-| Teacher BERT-base | 94.43 % | 8.70 | 13.03 | 0.439 | 438.0 |
-| Best distilled student (DistilBERT) | 92.76 % | 4.38 | 6.48 | 0.268 | 267.8 |
+| Configuration | Accuracy | p50 / p95 latency (ms) | Peak memory (GB) | Size on disk (MB) |
+|---|---|---|---|---|
+| Teacher (BERT-base) | 94.43 % | 8.70 / 13.03 | 0.439 | 438.0 |
+| Best distilled student (DistilBERT, T = 1, alpha = 0.5) | 92.76 % | 4.38 / 6.48 | 0.268 | 267.8 |
+
+*Table HW12.2 -- the separate distillation comparison on AG News.* (Assignment text says HW11.2.)
 
 Measurement notes: the two tables are on different hardware (CUDA T4 vs Apple MPS) and different memory counters (`torch.cuda.max_memory_allocated`
 vs the largest `torch.mps.current_allocated_memory()` seen during inference on 1,024 samples, measured in a fresh process per model by
