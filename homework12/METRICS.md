@@ -52,4 +52,4 @@ Sample training log: `results/part2_train_log_sample.csv` (every 500 steps + epo
 | a0.75_T1 | 1 | 0.75 | 0.9209 / 0.9276 | 11.7 |
 
 Binomial SE at 92.7 % on 7,600 samples is ~0.30 points. Per-class (teacher -> student): WORLD 94.89 -> 92.32, SPORTS 98.84 -> 98.21,
-BUSINESS 91.37 -> 88.89, SCI/TECH 92.63 -> 91.63. Tables HW11.1 / HW11.2: results/table_hw11_1.csv, results/table_hw11_2.csv.
+BUSINESS 91.37 -> 88.89, SCI/TECH 92.63 -> 91.63. Tables HW12.1 / HW12.2: results/table_hw12_1.csv, results/table_hw12_2.csv.

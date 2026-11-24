@@ -50,7 +50,7 @@ Short version:
 
 ## Measurement and analysis: sweeps (reduced budget, local run)
 
-Full write-up, tables HW11.1 / HW11.2, per-class analysis and the five examples are in `results/SWEEPS.md`. **These sweeps were run locally on
+Full write-up, tables HW12.1 / HW12.2, per-class analysis and the five examples are in `results/SWEEPS.md`. **These sweeps were run locally on
 Apple MPS with a 20,000-sample training subset (not 120,000) because the Colab T4 quota ran out; their absolute accuracies (~92.7 %) are not
 comparable to the full-budget results above.**
 
@@ -58,8 +58,8 @@ comparable to the full-budget results above.**
   standard error and T was chosen on the test set.
 - Loss weighting (T = 1): alpha 0.25 / 0.5 / 0.75 = 92.66 / 92.76 / 92.76 %; no measurable effect.
 - Per-class: WORLD degrades most (-2.58 pts; BUSINESS -2.47 is nearly tied); the five teacher-right/student-wrong samples are WORLD-labelled
-  items about business/sport topics, where the student is unsure and the teacher is confident.
-- Table HW11.2: teacher 94.43 %, 8.70 / 13.03 ms, 0.439 GB, 438 MB; best student 92.76 %, 4.38 / 6.48 ms, 0.268 GB, 268 MB.
+  items that mostly read as business/sport (or US-domestic) stories; the student is unsure on four of them and the teacher is confident.
+- Table HW12.2: teacher 94.43 %, 8.70 / 13.03 ms, 0.439 GB, 438 MB; best student 92.76 %, 4.38 / 6.48 ms, 0.268 GB, 268 MB.
 - Outputs: `hw12_part2_sweeps_colab.ipynb` now carries the captured run output and loss figure; raw log: `results/sweeps_local_run.log`.
 - Code: `tools/run_sweeps_local.py` (runs `hw12_part2_sweeps_colab.ipynb`'s cells locally; outputs in the committed notebook are the captured log of that run), memory:
   `tools/measure_mem_mps.py`. Same-config rerun differed by one test sample, so it measures determinism, not seed variance.

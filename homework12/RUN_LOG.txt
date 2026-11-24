@@ -40,3 +40,5 @@ T sweep (alpha=0.5): T1 0.9275, T2 0.9271, T5 0.9257, T10 0.9262 -> best T=1
 alpha sweep (T=1): 0.25 0.9266, 0.5 0.9276, 0.75 0.9276; same config twice 0.9275 vs 0.9276
 Peak memory re-measured per model in a fresh process (tools/measure_mem_mps.py): teacher 0.439 GB, student 0.268 GB
 (an in-notebook measurement that gave 2.156 GB for both was discarded).
+
+Note: table_hw11_1.csv / table_hw11_2.csv (names copied from the assignment text) were renamed to table_hw12_1.csv / table_hw12_2.csv after the run; the notebook/builder labels were updated the same way.

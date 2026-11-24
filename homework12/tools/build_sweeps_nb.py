@@ -1,5 +1,5 @@
 """Builds hw12_part2_sweeps_colab.ipynb: self-contained Part 2 'Measurement and analysis' notebook
-(T sweep, alpha sweep, per-class analysis, Table HW11.2). Reuses data/teacher/loss/training cells of _part2.ipynb."""
+(T sweep, alpha sweep, per-class analysis, Table HW12.2). Reuses data/teacher/loss/training cells of _part2.ipynb."""
 import os
 import nbformat as nbf
 part2 = nbf.read("tools/_part2.ipynb", 4).cells
@@ -22,7 +22,7 @@ pretrained checkpoint for every run, SEED = 2096, all other settings fixed.
 1. **Temperature sweep** T in {1, 2, 5, 10} at alpha = 0.5 -> best T.
 2. **Loss-weighting sweep** alpha in {0.25, 0.5, 0.75} (three fresh students) at the best T.
 3. **Per-class accuracy**, teacher vs best student, and five examples the teacher gets right and the student gets wrong.
-4. **Table HW11.2**: teacher vs best distilled student (accuracy, p50/p95 latency, peak GPU memory, size on disk).
+4. **Table HW12.2**: teacher vs best distilled student (accuracy, p50/p95 latency, peak GPU memory, size on disk).
 """)
 S(1)
 code("""
@@ -143,7 +143,7 @@ ax[0].legend(fontsize=6); plt.tight_layout(); plt.savefig(os.path.join(FIG, "swe
 """)
 S(8)
 md("""
-## 8. Best distilled student vs teacher (Table HW11.2)
+## 8. Best distilled student vs teacher (Table HW12.2)
 
 The best distilled student = highest test accuracy over all distilled runs (both sweeps). Latency is measured over the same 200
 single-sample calls (batch 1) for both models; peak GPU memory is `torch.cuda.max_memory_allocated` during a batch-128 pass over 1,024 test
@@ -164,7 +164,7 @@ for name, m, d in (("Teacher (BERT-base)", teacher, TEACHER_DIR), (f"Best distil
     rows.append(dict(config=name, accuracy=r["accuracy"], p50_ms=r["b1_latency_p50_ms"], p95_ms=r["b1_latency_p95_ms"], peak_mem_gb=mem,
                      size_mb=dir_size_mb(d), test_set_s=r["test_set_seconds"], params_M=r["params_M"]))
 for o in (teacher, best): o.to(DEVICE)
-t2 = pd.DataFrame(rows); t2.to_csv(os.path.join(RES, "table_hw11_2.csv"), index=False)
+t2 = pd.DataFrame(rows); t2.to_csv(os.path.join(RES, "table_hw12_2.csv"), index=False)
 t2.round(4)
 """)
 S(9)

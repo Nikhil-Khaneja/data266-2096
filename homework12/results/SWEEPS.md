@@ -64,19 +64,20 @@ Five test samples (random draw, `SEED = 2096`, from the 74 WORLD samples the tea
 4. #295 -- "Producer sues for Rings profits -- Hollywood producer Saul Zaentz sues the producers of The Lord of the Rings for $20m in royalties." -- teacher WORLD (1.00), student BUSINESS (0.41)
 5. #1149 -- "Alert shuts Los Angeles airport -- Parts of Los Angeles international airport are temporarily closed down amid reports of a security breach." -- teacher WORLD (0.92), student BUSINESS (0.73)
 
-**What they have in common.** All five are labelled WORLD but are *about* another class's subject matter: commerce and law (wine shipments, a
-trade pact, a royalties lawsuit) or sport (Test cricket); four of the five are not international stories at all (a US Supreme Court case, a Hollywood
-lawsuit, a US airport), so the WORLD label reflects the news section they came from rather than their topic. Topic vocabulary therefore points to
-BUSINESS (4 of 5) or SPORTS (1 of 5), and that is exactly where the student goes. The teacher is confident on all five (0.92-1.00), whereas the
-student is mostly unsure (0.41-0.73 in four of five; the cricket item is the exception at 0.96). They are also short headline-plus-one-sentence items
+**What they have in common.** All five are labelled WORLD, but four of them are *about* another class's subject matter: commerce and law (wine
+shipments, a trade pact, a royalties lawsuit) or sport (Test cricket); the fifth is a US airport security alert. Three of the five (the Supreme
+Court case, the Hollywood lawsuit, the Los Angeles airport) are US-domestic stories, so the WORLD label reflects the news section they came from
+rather than their topic. The student predicts BUSINESS for four of the five and SPORTS for one, i.e. the class whose vocabulary the text uses.
+The teacher is confident on all five (0.92-1.00), whereas the student is mostly unsure (0.41-0.73 in four of five; the cricket item is the exception
+at 0.96). They are also short headline-plus-one-sentence items
 (25-48 tokens vs a test mean of 52.5), but that is a weak signal -- the mean over all 258 teacher-right/student-wrong samples is 49.8 tokens.
 Over all 258 such samples, the student's errors concentrate in the BUSINESS<->SCI/TECH pair (71 + 46) and WORLD->BUSINESS (29). A plausible reading,
 which these examples do not prove, is that the smaller student relies more on topic words and less on the style or source cues the teacher
 learned, so it fails when a label is only weakly tied to the topic. Five examples cannot establish that.
 
-## 4. Tables (spec says "HW11"; this repository's homework is HW12)
+## 4. Tables HW12.1 and HW12.2 (the assignment text numbers them "HW11.x"; renamed to this homework's number)
 
-**Table HW11.1 -- Base LLM vs GPTQ LLM** (facebook/opt-125m, Colab T4, CUDA; measured in the earlier Part 1 run, `results/part1_gptq_summary.csv`).
+**Table HW12.1 -- Base LLM vs GPTQ LLM** (facebook/opt-125m, Colab T4, CUDA; measured in the earlier Part 1 run, `results/part1_gptq_summary.csv`).
 Quality metric = Wikitext2 perplexity (lower is better). Latency = batch-1 generation latency per request, ms.
 
 | model | perplexity | p50 latency (ms) | p95 latency (ms) | peak memory (GB) | size on disk (MB) |
@@ -84,8 +85,8 @@ Quality metric = Wikitext2 perplexity (lower is better). Latency = batch-1 gener
 | Base LLM (fp16) | 27.656 | 582.4 | 776.5 | 1.412 | 250.5 |
 | GPTQ LLM (4-bit, g128) | 30.976 | 985.7 | 1369.8 | 1.155 | 125.1 |
 
-**Table HW11.2 -- Teacher BERT-base vs best distilled student** (this local MPS run; batch-1 forward latency over 200 test samples, ms;
-`results/table_hw11_2.csv`). The student is the T = 1, alpha = 0.5 model trained on the 20k-sample budget.
+**Table HW12.2 -- Teacher BERT-base vs best distilled student** (this local MPS run; batch-1 forward latency over 200 test samples, ms;
+`results/table_hw12_2.csv`). The student is the T = 1, alpha = 0.5 model trained on the 20k-sample budget.
 
 | model | accuracy | p50 latency (ms) | p95 latency (ms) | peak memory (GB) | size on disk (MB) |
 |---|---|---|---|---|---|
